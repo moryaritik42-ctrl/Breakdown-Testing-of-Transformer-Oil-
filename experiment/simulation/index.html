@@ -1,292 +1,712 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Transformer Oil Breakdown Testing - 3D Virtual Lab</title>
-<style>
-  :root { --bg:#07111f; --panel:#101f33; --line:#243c58; --text:#eaf4ff; --muted:#9db1c9; --cyan:#43d9ff; --amber:#ffbd59; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:Arial,Helvetica,sans-serif; background:radial-gradient(circle at top,#132b46,#07111f 55%); color:var(--text); }
-  header { padding:22px 18px 12px; text-align:center; }
-  header h1 { margin:0 0 8px; font-size:clamp(22px,3vw,34px); letter-spacing:.3px; }
-  header p { margin:0; color:var(--muted); font-size:14px; }
-  .layout { width:min(1250px,96%); margin:14px auto 28px; display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,.9fr); gap:16px; }
-  .panel { background:linear-gradient(160deg,rgba(20,39,62,.96),rgba(10,24,41,.96)); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 16px 40px #0003; }
-  .panel-title { padding:14px 16px; border-bottom:1px solid var(--line); font-weight:700; display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .tag { color:#8eeaff; background:#123b50; border:1px solid #1b6077; border-radius:99px; padding:5px 9px; font-size:11px; white-space:nowrap; }
-  #scene { width:100%; height:470px; display:block; background:radial-gradient(ellipse at center,#142d49,#081321 72%); }
-  .scene-help { color:var(--muted); font-size:12px; padding:0 15px 14px; }
-  .controls { padding:16px; display:grid; gap:15px; }
-  .control-label { display:flex; justify-content:space-between; gap:12px; font-size:13px; margin-bottom:8px; color:#d8e8f8; }
-  input[type=range] { width:100%; accent-color:var(--cyan); cursor:pointer; }
-  .buttons { display:flex; flex-wrap:wrap; gap:9px; }
-  button { border:0; border-radius:9px; padding:11px 14px; font-weight:700; cursor:pointer; color:#04111c; background:var(--cyan); }
-  button.secondary { color:var(--text); background:#243b56; border:1px solid #385675; }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  .readings { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .reading { background:#0a1728; border:1px solid #203853; padding:13px; border-radius:11px; }
-  .reading small { color:var(--muted); display:block; font-size:11px; margin-bottom:7px; }
-  .reading strong { font-size:22px; }
-  .status { padding:11px 12px; border-radius:9px; background:#102e3a; border:1px solid #1d5b69; color:#9deeff; font-size:13px; line-height:1.45; }
-  .status.warn { background:#352819; border-color:#765328; color:#ffd49a; }
-  .chart-wrap { padding:10px 14px 14px; }
-  canvas#chart { width:100%; height:190px; display:block; }
-  .table-wrap { overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; font-size:12px; }
-  th,td { text-align:left; padding:10px 12px; border-bottom:1px solid #203650; white-space:nowrap; }
-  th { color:#9db1c9; font-weight:600; }
-  .note { width:min(1250px,96%); margin:0 auto 28px; color:#9db1c9; font-size:12px; line-height:1.55; }
-  .note strong { color:#ffd49a; }
-  @media(max-width:800px) { .layout { grid-template-columns:1fr; } #scene { height:360px; } }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Virtual HV Lab — Transformer Oil Breakdown Testing (Sphere Gap)</title>
+  <style>
+    :root{--bg0:#030814;--bg1:#061024;--card:rgba(13,30,62,.74);--bd:rgba(56,189,248,.28);--bdh:rgba(0,229,255,.65);--cyan:#00e5ff;--sky:#38bdf8;--amb:#f59e0b;--grn:#10b981;--red:#ef4444;--txt:#e2eefc;--dim:#8da6c8;--mut:#5a7499;--sans:"Segoe UI",system-ui,-apple-system,sans-serif;--mono:"Cascadia Code",Consolas,monospace}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;width:100%;background:radial-gradient(circle at 25% 15%,#0c1f45 0%,var(--bg1) 45%,var(--bg0) 100%);color:var(--txt);font-family:var(--sans);overflow:hidden;user-select:none}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:rgba(5,13,30,.6)}::-webkit-scrollbar-thumb{background:rgba(56,189,248,.35);border-radius:3px}
+    .app-shell{display:flex;flex-direction:column;height:100vh;width:100vw}
+    .lab-header{height:56px;min-height:56px;background:linear-gradient(90deg,rgba(6,16,36,.96),rgba(11,27,58,.94),rgba(6,16,36,.96));border-bottom:1px solid var(--bd);box-shadow:0 4px 24px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;z-index:20}
+    .brand{display:flex;align-items:center;gap:11px;min-width:0}
+    .brand-icon{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,rgba(0,229,255,.2),rgba(37,99,235,.35));border:1px solid var(--bdh);box-shadow:0 0 14px rgba(0,229,255,.25);display:grid;place-items:center;flex-shrink:0}
+    .brand-title{display:flex;flex-direction:column;min-width:0}
+    .brand-title h1{font-size:.95rem;font-weight:700;letter-spacing:.04em;color:#f0f8ff;text-shadow:0 0 12px rgba(0,229,255,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand-title span{font-size:.71rem;color:var(--sky);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .header-right{display:flex;align-items:center;gap:9px;flex-shrink:0}
+    .sim-badge{font-size:.68rem;font-weight:600;letter-spacing:.05em;padding:4px 10px;border-radius:99px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.38);color:var(--sky);cursor:help}
+    .status-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;font:700 .73rem var(--mono);letter-spacing:.06em;border:1px solid rgba(141,166,200,.3);background:rgba(15,29,58,.85);transition:.25s}
+    .status-dot{width:8px;height:8px;border-radius:50%;background:var(--sky);box-shadow:0 0 8px var(--sky)}
+    .status-pill.ready{border-color:rgba(16,185,129,.45);color:#a7f3d0}.status-pill.ready .status-dot{background:var(--grn);box-shadow:0 0 10px var(--grn)}
+    .status-pill.energized{border-color:rgba(245,158,11,.7);background:rgba(69,39,5,.65);color:#fde68a;box-shadow:0 0 18px rgba(245,158,11,.3)}.status-pill.energized .status-dot{background:var(--amb);box-shadow:0 0 12px var(--amb);animation:pulse .7s infinite alternate}
+    .status-pill.breakdown{border-color:rgba(0,229,255,.85);background:rgba(6,56,78,.8);color:#cffafe;box-shadow:0 0 20px rgba(0,229,255,.4)}.status-pill.breakdown .status-dot{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+    .status-pill.estop{border-color:rgba(239,68,68,.9);background:rgba(82,12,19,.85);color:#fecaca;box-shadow:0 0 20px rgba(239,68,68,.45)}.status-pill.estop .status-dot{background:var(--red);box-shadow:0 0 12px var(--red);animation:pulse .45s infinite alternate}
+    @keyframes pulse{from{transform:scale(.85);opacity:.7}to{transform:scale(1.3);opacity:1}}
+    .icon-btn{background:rgba(15,34,70,.8);border:1px solid var(--bd);color:var(--txt);padding:6px 10px;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.2s}
+    .icon-btn:hover,.icon-btn.active{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,229,255,.25);color:var(--cyan)}
+    .workspace{flex:1;display:grid;grid-template-columns:1fr 400px;min-height:0;position:relative}
+    .viewport-wrap{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#0c1d3d 0%,#050c1b 70%,#02060f 100%)}
+    #three-canvas{display:block;width:100%;height:100%;outline:none;cursor:grab}#three-canvas:active{cursor:grabbing}
+    .hud-top-left{position:absolute;top:14px;left:14px;z-index:10;max-width:295px}
+    .meter-card{background:rgba(6,15,34,.82);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.55),inset 0 0 16px rgba(0,229,255,.06)}
+    .meter-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    .meter-label{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sky)}.meter-sub{font:.65rem var(--mono);color:var(--dim)}
+    .kv-readout{display:flex;align-items:baseline;gap:8px;font-family:var(--mono)}
+    .kv-value{font-size:2.15rem;font-weight:800;line-height:1;color:var(--cyan);text-shadow:0 0 16px rgba(0,229,255,.55)}
+    .kv-value.hv-high{color:#fbbf24;text-shadow:0 0 18px rgba(251,191,36,.65)}.kv-value.estop-txt{color:#f87171;text-shadow:0 0 16px rgba(239,68,68,.65)}
+    .kv-unit{font-size:.88rem;font-weight:700;color:var(--dim)}
+    .kv-bar-track{height:6px;width:100%;background:rgba(255,255,255,.08);border-radius:99px;margin-top:8px;overflow:hidden}
+    .kv-bar-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#00e5ff,#38bdf8,#f59e0b,#ef4444);box-shadow:0 0 10px rgba(0,229,255,.6);transition:width .08s linear}
+    .sub-readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(56,189,248,.16)}
+    .mini-stat span{display:block;font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+    .mini-stat strong{font:700 .94rem var(--mono);color:#e0f2fe}.mini-stat strong.highlight-bdv{color:#34d399;text-shadow:0 0 10px rgba(16,185,129,.45)}
+    .scope-wrap{margin-top:8px;background:rgba(2,8,20,.85);border:1px solid rgba(56,189,248,.22);border-radius:8px;padding:5px 8px}
+    .scope-title{display:flex;justify-content:space-between;font:.61rem var(--mono);color:var(--dim);margin-bottom:3px}
+    #scope-canvas{width:100%;height:44px;display:block}
+    .hud-top-right{position:absolute;top:14px;right:14px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:340px;pointer-events:none;z-index:10}
+    .telemetry-chip{background:rgba(6,15,34,.78);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,.25);border-radius:8px;padding:5px 9px;font:.69rem var(--mono);color:var(--dim)}.telemetry-chip b{color:var(--cyan)}
+    .hud-bottom-left{position:absolute;bottom:14px;left:14px;display:flex;flex-direction:column;gap:6px;z-index:10}
+    .cam-bar{display:flex;flex-wrap:wrap;gap:5px;background:rgba(6,15,34,.82);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:10px;padding:5px}
+    .cam-btn{background:rgba(15,35,74,.75);border:1px solid rgba(56,189,248,.24);color:var(--dim);font-size:.7rem;font-weight:600;padding:5px 9px;border-radius:6px;cursor:pointer;transition:.18s}
+    .cam-btn:hover,.cam-btn.active{background:rgba(0,229,255,.18);border-color:var(--cyan);color:#fff;box-shadow:0 0 10px rgba(0,229,255,.25)}
+    .controls-hint{font-size:.67rem;color:var(--mut);background:rgba(4,10,24,.72);padding:4px 9px;border-radius:6px;width:fit-content}
+    .bdv-banner{position:absolute;bottom:16px;right:16px;background:linear-gradient(135deg,rgba(6,44,68,.94),rgba(10,28,60,.94));border:1px solid var(--cyan);box-shadow:0 0 28px rgba(0,229,255,.4);border-radius:12px;padding:11px 15px;z-index:12;opacity:0;transform:translateY(12px);pointer-events:none;transition:.3s}
+    .bdv-banner.visible{opacity:1;transform:translateY(0)}.bdv-banner h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin-bottom:4px}.bdv-banner p{font:.8rem var(--mono);color:#f0f9ff}
+    .side-panel{background:linear-gradient(180deg,rgba(8,19,41,.97),rgba(5,13,29,.98));border-left:1px solid var(--bd);box-shadow:-8px 0 30px rgba(0,0,0,.45);display:flex;flex-direction:column;min-height:0;z-index:15}
+    .panel-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--bd);background:rgba(4,10,24,.65);padding:6px;gap:5px}
+    .tab-btn{padding:8px 6px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--dim);font-size:.75rem;font-weight:700;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:5px}
+    .tab-btn:hover{color:#fff;background:rgba(56,189,248,.08)}.tab-btn.active{background:linear-gradient(180deg,rgba(0,229,255,.18),rgba(37,99,235,.22));border-color:var(--bdh);color:#fff;box-shadow:0 0 14px rgba(0,229,255,.18)}
+    .tab-badge{background:rgba(0,229,255,.22);color:var(--cyan);font:.65rem var(--mono);padding:1px 6px;border-radius:99px}
+    .panel-body{flex:1;overflow-y:auto;padding:13px;display:none;flex-direction:column;gap:12px;user-select:text}.panel-body.active{display:flex}
+    .card{background:var(--card);border:1px solid rgba(56,189,248,.2);border-radius:11px;padding:12px}
+    .card-title{font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sky);margin-bottom:9px;display:flex;align-items:center;justify-content:space-between}
+    .ctrl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+    .btn-lab{border:1px solid transparent;border-radius:9px;padding:10px 8px;font-size:.76rem;font-weight:700;letter-spacing:.04em;cursor:pointer;transition:.2s;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff}
+    .btn-lab:disabled{opacity:.42;cursor:not-allowed;box-shadow:none!important;transform:none!important}
+    .btn-start{background:linear-gradient(180deg,rgba(16,185,129,.35),rgba(5,150,105,.48));border-color:rgba(52,211,153,.65);box-shadow:0 0 16px rgba(16,185,129,.22)}.btn-start:hover:not(:disabled){box-shadow:0 0 22px rgba(16,185,129,.5);transform:translateY(-1px)}
+    .btn-stop{background:linear-gradient(180deg,rgba(245,158,11,.32),rgba(180,83,9,.45));border-color:rgba(251,191,36,.6)}.btn-stop:hover:not(:disabled){box-shadow:0 0 20px rgba(245,158,11,.45);transform:translateY(-1px)}
+    .btn-reset{background:linear-gradient(180deg,rgba(56,189,248,.25),rgba(37,99,235,.38));border-color:rgba(56,189,248,.55)}.btn-reset:hover:not(:disabled){box-shadow:0 0 18px rgba(56,189,248,.4);transform:translateY(-1px)}
+    .btn-estop{width:100%;padding:11px 14px;border-radius:10px;border:2px solid #f87171;background:linear-gradient(180deg,#dc2626 0%,#991b1b 100%);color:#fff;font-size:.84rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 22px rgba(239,68,68,.45);display:flex;align-items:center;justify-content:center;gap:8px;transition:.18s}
+    .btn-estop:hover{background:linear-gradient(180deg,#ef4444 0%,#b91c1c 100%);box-shadow:0 0 28px rgba(239,68,68,.72)}
+    .btn-estop.latched{background:repeating-linear-gradient(-45deg,#7f1d1d,#7f1d1d 10px,#991b1b 10px,#991b1b 20px);border-color:#fca5a5;animation:ep 1s infinite alternate}
+    @keyframes ep{from{box-shadow:0 0 12px rgba(239,68,68,.5)}to{box-shadow:0 0 28px rgba(239,68,68,.95)}}
+    .param-group{margin-bottom:11px}.param-group:last-child{margin-bottom:0}
+    .param-label{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;margin-bottom:5px;font-weight:600}
+    .param-val{font:700 .74rem var(--mono);color:var(--cyan);background:rgba(0,229,255,.1);padding:2px 7px;border-radius:5px;border:1px solid rgba(0,229,255,.25)}
+    input[type="range"]{-webkit-appearance:none;width:100%;height:6px;border-radius:99px;background:rgba(15,36,75,.95);border:1px solid rgba(56,189,248,.3);outline:none;cursor:pointer}
+    input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--cyan);border:2px solid #061229;box-shadow:0 0 10px rgba(0,229,255,.8);cursor:pointer}
+    input[type="range"]:disabled{opacity:.45;cursor:not-allowed}
+    .range-ticks{display:flex;justify-content:space-between;font:.64rem var(--mono);color:var(--mut);margin-top:3px}
+    select.lab-select{width:100%;background:rgba(7,18,40,.95);border:1px solid rgba(56,189,248,.35);color:var(--txt);padding:8px 10px;border-radius:8px;font-size:.77rem;outline:none;cursor:pointer}
+    select.lab-select:disabled{opacity:.5;cursor:not-allowed}
+    .seg-control{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .seg-btn{background:rgba(8,20,44,.85);border:1px solid rgba(56,189,248,.25);color:var(--dim);padding:6px 4px;border-radius:7px;font:600 .73rem var(--mono);cursor:pointer;transition:.18s}
+    .seg-btn.active{background:rgba(0,229,255,.18);border-color:var(--cyan);color:#fff;box-shadow:0 0 10px rgba(0,229,255,.2)}.seg-btn:disabled{opacity:.45;cursor:not-allowed}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;font-size:.75rem;color:var(--dim)}
+    .switch{position:relative;width:38px;height:20px;display:inline-block}.switch input{opacity:0;width:0;height:0}
+    .slider-sw{position:absolute;inset:0;background:rgba(255,255,255,.12);border:1px solid rgba(56,189,248,.3);border-radius:99px;cursor:pointer;transition:.2s}
+    .slider-sw::before{content:"";position:absolute;width:14px;height:14px;left:2px;top:2px;background:#cbd5e1;border-radius:50%;transition:.2s}
+    .switch input:checked+.slider-sw{background:rgba(0,229,255,.3);border-color:var(--cyan)}.switch input:checked+.slider-sw::before{transform:translateX(18px);background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+    .iec-dots{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:6px}
+    .iec-dot{height:7px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(56,189,248,.2)}.iec-dot.filled{background:var(--grn);border-color:#6ee7b7;box-shadow:0 0 8px rgba(16,185,129,.5)}
+    .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .stat-box{background:rgba(6,15,34,.75);border:1px solid rgba(56,189,248,.2);border-radius:8px;padding:8px 10px}
+    .stat-box span{display:block;font-size:.65rem;color:var(--mut);text-transform:uppercase}.stat-box strong{font:700 1rem var(--mono);color:var(--cyan)}
+    .table-actions{display:flex;gap:8px}
+    .btn-csv{flex:1;padding:9px 10px;border-radius:8px;border:1px solid rgba(0,229,255,.55);background:linear-gradient(180deg,rgba(0,229,255,.22),rgba(37,99,235,.35));color:#fff;font-size:.75rem;font-weight:700;cursor:pointer}.btn-csv:hover:not(:disabled){box-shadow:0 0 16px rgba(0,229,255,.38)}
+    .btn-csv:disabled,.btn-clear:disabled{opacity:.4;cursor:not-allowed}
+    .btn-clear{padding:9px 12px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(127,29,29,.32);color:#fca5a5;font-size:.75rem;font-weight:700;cursor:pointer}
+    .table-scroll{overflow:auto;max-height:360px;border:1px solid rgba(56,189,248,.2);border-radius:9px;background:rgba(4,10,24,.72)}
+    table.obs-table{width:100%;border-collapse:collapse;font-size:.71rem;text-align:left}
+    .obs-table th{position:sticky;top:0;background:#0b1b3a;color:var(--sky);font-weight:700;padding:8px 6px;border-bottom:1px solid rgba(56,189,248,.3);white-space:nowrap}
+    .obs-table td{padding:7px 6px;border-bottom:1px solid rgba(56,189,248,.1);font-family:var(--mono);white-space:nowrap}.obs-table tr:hover td{background:rgba(56,189,248,.08)}
+    .obs-empty{padding:24px 12px;text-align:center;color:var(--mut);font-size:.75rem;line-height:1.5}
+    .manual-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(4,10,24,.7);padding:4px;border-radius:8px;border:1px solid rgba(56,189,248,.2)}
+    .manual-pill{padding:6px 4px;border:none;border-radius:6px;background:transparent;color:var(--dim);font-size:.69rem;font-weight:700;cursor:pointer}.manual-pill.active{background:rgba(0,229,255,.18);color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(0,229,255,.4)}
+    .manual-section{display:none;flex-direction:column;gap:10px;font-size:.79rem;line-height:1.56;color:#cbdcf2}.manual-section.active{display:flex}
+    .manual-section h3{font-size:.83rem;color:var(--cyan);margin-bottom:4px}.manual-section ol,.manual-section ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+    .formula-box{background:rgba(3,10,24,.85);border:1px solid rgba(0,229,255,.3);border-radius:8px;padding:9px 12px;font: .76rem var(--mono);color:#bae6fd;text-align:center}
+    .disclaimer-box{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.38);border-radius:8px;padding:9px 11px;font-size:.73rem;color:#fde68a;line-height:1.45}
+    #webgl-fallback{position:absolute;inset:0;display:none;place-items:center;background:rgba(3,8,20,.92);padding:24px;text-align:center;z-index:30}
+    @media(max-width:1020px){body{overflow-y:auto}.app-shell{height:auto;min-height:100vh}.workspace{grid-template-columns:1fr;grid-template-rows:58vh auto}.side-panel{border-left:none;border-top:1px solid var(--bd)}}
+    @media(max-width:600px){.lab-header{padding:8px 10px;height:auto;flex-wrap:wrap}.sim-badge,.hud-top-right{display:none}.kv-value{font-size:1.65rem}.meter-card{padding:9px 11px;max-width:225px}}
+  </style>
 </head>
 <body>
-<header>
-  <h1>Transformer Oil Breakdown Testing</h1>
-  <p>3D Virtual Sphere-Gap Lab · Educational Simulation</p>
-</header>
-
-<main class="layout">
-  <section class="panel">
-    <div class="panel-title"><span>3D Test Chamber</span><span class="tag">DRAG TO ROTATE</span></div>
-    <canvas id="scene"></canvas>
-    <div class="scene-help">Drag to rotate · Scroll to zoom · The blue liquid represents insulating oil. The two metal spheres form the electrode gap.</div>
-  </section>
-
-  <section class="panel">
-    <div class="panel-title"><span>Experiment Controls</span><span class="tag">SIMULATED</span></div>
-    <div class="controls">
-      <div>
-        <div class="control-label"><label for="voltage">Applied voltage</label><strong><span id="voltageText">0</span> kV</strong></div>
-        <input id="voltage" type="range" min="0" max="80" value="0" step="1">
+  <div class="app-shell">
+    <header class="lab-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <div class="brand-title"><h1>3D VIRTUAL ELECTRICAL ENGINEERING LAB</h1><span>Breakdown Testing of Transformer Oil Using a Virtual Sphere Gap (IEC 60156 / ASTM D877 Model)</span></div>
       </div>
-      <div>
-        <div class="control-label"><label for="gap">Electrode gap</label><strong><span id="gapText">2.5</span> mm</strong></div>
-        <input id="gap" type="range" min="1" max="5" value="2.5" step="0.5">
+      <div class="header-right">
+        <div class="sim-badge" title="Educational simulation only. Simulated readings do not represent physical laboratory measurements.">&#9432; EDUCATIONAL SIMULATION</div>
+        <button id="btn-audio" class="icon-btn" title="Toggle transformer hum &amp; spark audio"><span id="audio-icon">&#128263;</span> <span id="audio-label">Audio Off</span></button>
+        <div id="status-pill" class="status-pill ready"><span class="status-dot"></span><span id="status-text">STANDBY</span></div>
       </div>
-      <div class="buttons">
-        <button id="start">▶ Start Test</button>
-        <button id="pause" class="secondary" disabled>Pause</button>
-        <button id="reset" class="secondary">Reset</button>
-      </div>
-      <div class="readings">
-        <div class="reading"><small>Applied Voltage</small><strong><span id="liveVoltage">0</span> <small style="display:inline">kV</small></strong></div>
-        <div class="reading"><small>Breakdown Voltage</small><strong><span id="breakVoltage">—</span> <small style="display:inline">kV</small></strong></div>
-      </div>
-      <div id="status" class="status">Ready. Press “Start Test” to increase the simulated voltage.</div>
-    </div>
-    <div class="panel-title"><span>Voltage vs Time</span><span class="tag">LIVE GRAPH</span></div>
-    <div class="chart-wrap"><canvas id="chart" width="650" height="220"></canvas></div>
-    <div class="panel-title"><span>Test Results</span></div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Run</th><th>Gap (mm)</th><th>Breakdown (kV)</th><th>Status</th></tr></thead>
-        <tbody id="results"><tr><td colspan="4" style="color:#9db1c9">No test completed yet.</td></tr></tbody>
-      </table>
-    </div>
-  </section>
-</main>
-<div class="note"><strong>Important:</strong> This is a visual learning model, not certified test equipment. Breakdown values are randomly simulated for demonstration and must not be used to judge real transformer oil. Real testing must follow the applicable laboratory standard and trained-supervisor procedures.</div>
+    </header>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>
-(() => {
-  const sceneCanvas = document.getElementById('scene');
-  const voltageSlider = document.getElementById('voltage');
-  const gapSlider = document.getElementById('gap');
-  const voltageText = document.getElementById('voltageText');
-  const gapText = document.getElementById('gapText');
-  const liveVoltage = document.getElementById('liveVoltage');
-  const breakVoltage = document.getElementById('breakVoltage');
-  const statusBox = document.getElementById('status');
-  const startBtn = document.getElementById('start');
-  const pauseBtn = document.getElementById('pause');
-  const resetBtn = document.getElementById('reset');
-  const resultBody = document.getElementById('results');
-  const chartCanvas = document.getElementById('chart');
-  const ctx = chartCanvas.getContext('2d');
+    <main class="workspace">
+      <section class="viewport-wrap" id="viewport-wrap">
+        <canvas id="three-canvas"></canvas>
+        <div class="hud-top-left">
+          <div class="meter-card">
+            <div class="meter-header"><span class="meter-label">HV AC Digital Voltmeter</span><span class="meter-sub">50 Hz RMS</span></div>
+            <div class="kv-readout"><span class="kv-value" id="hud-kv">0.00</span><span class="kv-unit">kV</span></div>
+            <div class="kv-bar-track"><div class="kv-bar-fill" id="hud-kv-bar"></div></div>
+            <div class="sub-readouts">
+              <div class="mini-stat"><span>Recorded BDV</span><strong id="hud-peak-bdv" class="highlight-bdv">--.-- kV</strong></div>
+              <div class="mini-stat"><span>Dielectric Field</span><strong id="hud-efield">0.00 kV/mm</strong></div>
+            </div>
+            <div class="scope-wrap">
+              <div class="scope-title"><span>AC HV WAVEFORM</span><span id="scope-peak-lbl">0.0 kVp</span></div>
+              <canvas id="scope-canvas" width="260" height="44"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="hud-top-right">
+          <div class="telemetry-chip">Gap: <b id="chip-gap">2.50 mm</b></div>
+          <div class="telemetry-chip">Spheres: <b id="chip-sphere">&Oslash; 12.5 mm</b></div>
+          <div class="telemetry-chip">Oil: <b id="chip-oil">New Dry Oil</b></div>
+          <div class="telemetry-chip">Ramp: <b id="chip-ramp">2.0 kV/s</b></div>
+        </div>
+        <div class="hud-bottom-left">
+          <div class="cam-bar">
+            <button class="cam-btn active" data-cam="overview">Overview</button>
+            <button class="cam-btn" data-cam="gap">Sphere Gap</button>
+            <button class="cam-btn" data-cam="cell">Oil Cell</button>
+            <button class="cam-btn" data-cam="supply">HV Supply</button>
+            <button class="cam-btn" data-cam="panel">3D Meter</button>
+          </div>
+          <div class="controls-hint">Left-drag: Rotate 3D &bull; Scroll: Zoom &bull; Right-drag: Pan &bull; Click 3D E-Stop to trip</div>
+        </div>
+        <div class="bdv-banner" id="bdv-banner"><h4>&#9889; Dielectric Breakdown Detected</h4><p id="bdv-banner-text">BDV: --.-- kV</p></div>
+        <div id="webgl-fallback"><div><h2 style="color:var(--cyan);margin-bottom:8px;">3D Renderer Unavailable</h2><p id="fallback-msg" style="color:var(--dim);max-width:440px;line-height:1.5;">Could not initialize Three.js / WebGL. Ensure internet access is available to load Three.js or enable WebGL.</p></div></div>
+      </section>
 
-  let renderer, scene, camera, controls, oil, spark, electrodeA, electrodeB, animationId;
-  let running = false, paused = false, voltage = 0, time = 0, breakdownAt = null, completed = 0;
-  let history = [], results = [], sparkUntil = 0;
+      <aside class="side-panel">
+        <nav class="panel-tabs">
+          <button class="tab-btn active" data-tab="controls">Controls</button>
+          <button class="tab-btn" data-tab="observations">Results <span class="tab-badge" id="obs-count-badge">0</span></button>
+          <button class="tab-btn" data-tab="manual">Lab Manual</button>
+        </nav>
 
-  // Small orbit controller implemented locally, so the scene only depends on Three.js.
-  let dragging = false, lastX = 0, lastY = 0, rotY = 0.45, rotX = -0.12, zoom = 8.8;
-  function init3D() {
-    if (!window.THREE) {
-      sceneCanvas.insertAdjacentHTML('afterend','<p style="padding:12px;color:#ffd49a">3D library could not load. Connect to the internet and refresh.</p>');
-      return;
-    }
-    renderer = new THREE.WebGLRenderer({canvas:sceneCanvas, antialias:true, alpha:true});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(sceneCanvas.clientWidth, sceneCanvas.clientHeight, false);
-    renderer.setClearColor(0x071321, 0);
-    scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(42, sceneCanvas.clientWidth/sceneCanvas.clientHeight, 0.1, 100);
-    camera.position.set(0, 1.2, zoom);
-    scene.add(new THREE.HemisphereLight(0xb9e9ff, 0x172238, 2.1));
-    const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(4,6,5); scene.add(key);
-    const rim = new THREE.PointLight(0x38cfff, 18, 12); rim.position.set(-3,1,2); scene.add(rim);
+        <div class="panel-body active" id="tab-controls">
+          <div class="card">
+            <div class="card-title"><span>High-Voltage Test Console</span><span style="font:600 .67rem var(--mono);color:var(--dim);">0 – 100 kV AC</span></div>
+            <div class="ctrl-grid">
+              <button class="btn-lab btn-start" id="btn-start"><span>&#9654;</span><span>START</span></button>
+              <button class="btn-lab btn-stop" id="btn-stop" disabled><span>&#9632;</span><span>STOP</span></button>
+              <button class="btn-lab btn-reset" id="btn-reset"><span>&#8635;</span><span>RESET</span></button>
+            </div>
+            <button class="btn-estop" id="btn-estop"><span>&#9888;</span><span id="estop-btn-text">EMERGENCY STOP</span></button>
+          </div>
 
-    const glassMat = new THREE.MeshPhysicalMaterial({color:0x5bcbf5, transparent:true, opacity:.16, roughness:.13, metalness:.05, transmission:.25, thickness:.3, side:THREE.DoubleSide});
-    const edgeMat = new THREE.MeshStandardMaterial({color:0x6aafca, metalness:.65, roughness:.28});
-    const oilMat = new THREE.MeshPhysicalMaterial({color:0x1c9bc4, transparent:true, opacity:.42, roughness:.25, metalness:.08});
-    const chamber = new THREE.Mesh(new THREE.CylinderGeometry(1.55,1.55,3.2,64,1,true), glassMat);
-    chamber.position.y = 0; scene.add(chamber);
-    const top = new THREE.Mesh(new THREE.TorusGeometry(1.55,.055,12,64), edgeMat); top.rotation.x=Math.PI/2; top.position.y=1.6; scene.add(top);
-    const bottom = top.clone(); bottom.position.y=-1.6; scene.add(bottom);
-    oil = new THREE.Mesh(new THREE.CylinderGeometry(1.48,1.48,2.2,64), oilMat);
-    oil.position.y=-.28; scene.add(oil);
+          <div class="card">
+            <div class="card-title"><span>Sphere Gap &amp; Oil Apparatus</span><span id="lock-hint" style="font-size:.64rem;color:var(--amb);display:none;">LOCKED (HV ON)</span></div>
+            <div class="param-group">
+              <div class="param-label"><span>Sphere Gap Distance (d)</span><span class="param-val" id="val-gap">2.50 mm</span></div>
+              <input type="range" id="slider-gap" min="0.5" max="4.0" step="0.05" value="2.5" />
+              <div class="range-ticks"><span>0.5 mm</span><span>2.5 mm (IEC)</span><span>4.0 mm</span></div>
+            </div>
+            <div class="param-group">
+              <div class="param-label"><span>Spherical Electrode Diameter (D)</span><span class="param-val" id="val-sphere">12.5 mm</span></div>
+              <div class="seg-control" id="sphere-seg"><button class="seg-btn active" data-sphere="12.5">12.5 mm</button><button class="seg-btn" data-sphere="20.0">20.0 mm</button><button class="seg-btn" data-sphere="25.0">25.0 mm</button></div>
+            </div>
+            <div class="param-group">
+              <div class="param-label"><span>Transformer Oil Sample Condition</span></div>
+              <select class="lab-select" id="select-oil">
+                <option value="new">New / Dry Filtered Oil (~24.5 kV/mm)</option>
+                <option value="aged">In-Service Aged Oil (~15.2 kV/mm)</option>
+                <option value="contaminated">Moisture-Contaminated Oil (~8.8 kV/mm)</option>
+              </select>
+            </div>
+            <div class="param-group">
+              <div class="param-label"><span>Voltage Ramp Rate</span><span class="param-val" id="val-ramp">2.0 kV/s</span></div>
+              <div class="seg-control" id="ramp-seg"><button class="seg-btn" data-ramp="1.0">1.0 kV/s</button><button class="seg-btn active" data-ramp="2.0">2.0 kV/s</button><button class="seg-btn" data-ramp="3.0">3.0 kV/s</button></div>
+            </div>
+          </div>
 
-    const rodMat = new THREE.MeshStandardMaterial({color:0xb7c9d7, metalness:.92, roughness:.22});
-    const sphereMat = new THREE.MeshStandardMaterial({color:0xdce9f2, metalness:.95, roughness:.17});
-    function makeElectrode(x, y) {
-      const group = new THREE.Group();
-      const rod = new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,1.05,24), rodMat);
-      rod.position.y=.58; group.add(rod);
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(.28,32,24), sphereMat);
-      ball.position.y=0; group.add(ball);
-      group.position.set(x,y,0); scene.add(group); return group;
-    }
-    electrodeA = makeElectrode(-.48,.1);
-    electrodeB = makeElectrode(.48,.1);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.63,1.63,.12,64), new THREE.MeshStandardMaterial({color:0x263e58,metalness:.7,roughness:.35}));
-    base.position.y=-1.68; scene.add(base);
-    spark = new THREE.Group(); scene.add(spark);
-    drawSpark(false);
-    window.addEventListener('resize', resize3D);
-    sceneCanvas.addEventListener('pointerdown', e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;sceneCanvas.setPointerCapture(e.pointerId);});
-    sceneCanvas.addEventListener('pointermove', e=>{if(!dragging)return;rotY+=(e.clientX-lastX)*.008;rotX+=(e.clientY-lastY)*.006;rotX=Math.max(-.8,Math.min(.8,rotX));lastX=e.clientX;lastY=e.clientY;});
-    sceneCanvas.addEventListener('pointerup',()=>dragging=false);
-    sceneCanvas.addEventListener('pointercancel',()=>dragging=false);
-    sceneCanvas.addEventListener('wheel',e=>{zoom=Math.max(5.5,Math.min(13,zoom+e.deltaY*.008));e.preventDefault();},{passive:false});
-    animate3D();
-  }
-  function resize3D(){
-    if(!renderer || !camera) return;
-    const w=sceneCanvas.clientWidth, h=sceneCanvas.clientHeight;
-    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
-  }
-  function drawSpark(show) {
-    while(spark.children.length) {
-      const obj=spark.children.pop(); spark.remove(obj);
-      if(obj.geometry)obj.geometry.dispose(); if(obj.material)obj.material.dispose();
-    }
-    if(!show || !window.THREE) return;
-    const points=[];
-    for(let i=0;i<9;i++){
-      const x=-.2+i*.05;
-      points.push(new THREE.Vector3(x, (Math.random()-.5)*.2, .04+(Math.random()-.5)*.12));
-    }
-    const geo=new THREE.BufferGeometry().setFromPoints(points);
-    const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x73f6ff}));
-    spark.add(line);
-    const glow=new THREE.PointLight(0x42eaff,5,2); glow.position.set(0,0,0); spark.add(glow);
-  }
-  function animate3D(){
-    animationId=requestAnimationFrame(animate3D);
-    if(!scene || !renderer) return;
-    const target=new THREE.Vector3(0,0,0);
-    camera.position.x=Math.sin(rotY)*zoom;
-    camera.position.z=Math.cos(rotY)*zoom;
-    camera.position.y=rotX*zoom+1;
-    camera.lookAt(target);
-    electrodeA.position.x=-(.28 + Number(gapSlider.value)*.08);
-    electrodeB.position.x=(.28 + Number(gapSlider.value)*.08);
-    if(time<sparkUntil) {
-      if(!spark.children.length) drawSpark(true);
-      spark.position.set(0,.1,0);
-      spark.visible=true;
-    } else spark.visible=false;
-    renderer.render(scene,camera);
-  }
+          <div class="card">
+            <div class="card-title"><span>3D Visualization &amp; Progress</span></div>
+            <div class="toggle-row"><span>Show Electric Field Stress Glow</span><label class="switch"><input type="checkbox" id="chk-efield" checked /><span class="slider-sw"></span></label></div>
+            <div class="toggle-row"><span>Show 3D Gap Dimension Markers</span><label class="switch"><input type="checkbox" id="chk-ruler" checked /><span class="slider-sw"></span></label></div>
+            <div class="param-label" style="margin-top:6px;margin-bottom:2px;"><span>IEC 60156 6-Trial Sequence</span><span style="font-family:var(--mono);color:var(--grn);" id="iec-progress-lbl">0 / 6</span></div>
+            <div class="iec-dots" id="iec-dots"><div class="iec-dot"></div><div class="iec-dot"></div><div class="iec-dot"></div><div class="iec-dot"></div><div class="iec-dot"></div><div class="iec-dot"></div></div>
+          </div>
+          <div class="disclaimer-box"><strong>Educational Simulation Notice:</strong> Breakdown voltages and arc dynamics are simulated using an educational dielectric model with statistical scatter and do not represent actual physical laboratory test measurements.</div>
+        </div>
 
-  function drawChart() {
-    const w=chartCanvas.width, h=chartCanvas.height;
-    ctx.clearRect(0,0,w,h);
-    const pad={l:44,r:14,t:15,b:31}, cw=w-pad.l-pad.r, ch=h-pad.t-pad.b;
-    ctx.strokeStyle='#29425d'; ctx.lineWidth=1; ctx.fillStyle='#9db1c9'; ctx.font='12px Arial';
-    for(let i=0;i<=4;i++){
-      const y=pad.t+ch*i/4;
-      ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
-      ctx.fillText(String(80-i*20),7,y+4);
-    }
-    for(let i=0;i<=5;i++){
-      const x=pad.l+cw*i/5;
-      ctx.beginPath();ctx.moveTo(x,pad.t);ctx.lineTo(x,h-pad.b);ctx.stroke();
-      ctx.fillText(String(Math.round((history.length||1)*i/5)),x-4,h-10);
-    }
-    ctx.fillText('Voltage (kV)',pad.l,11);
-    if(history.length>1){
-      ctx.strokeStyle='#43d9ff';ctx.lineWidth=3;ctx.beginPath();
-      history.forEach((v,i)=>{
-        const x=pad.l+cw*i/Math.max(1,history.length-1), y=pad.t+ch*(1-v/80);
-        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        <div class="panel-body" id="tab-observations">
+          <div class="card">
+            <div class="card-title"><span>Statistical Summary</span></div>
+            <div class="stats-grid">
+              <div class="stat-box"><span>Recorded Trials</span><strong id="stat-count">0</strong></div>
+              <div class="stat-box"><span>Mean BDV</span><strong id="stat-mean-bdv">-- kV</strong></div>
+              <div class="stat-box"><span>Mean Strength (E)</span><strong id="stat-mean-e">-- kV/mm</strong></div>
+              <div class="stat-box"><span>Std. Deviation</span><strong id="stat-std">-- kV</strong></div>
+            </div>
+          </div>
+          <div class="table-actions"><button class="btn-csv" id="btn-csv" disabled>&#11015; Download CSV</button><button class="btn-clear" id="btn-clear-obs" disabled>Clear Table</button></div>
+          <div class="table-scroll">
+            <table class="obs-table">
+              <thead><tr><th>#</th><th>Oil Sample</th><th>Gap (mm)</th><th>&Oslash; (mm)</th><th>BDV (kV)</th><th>E (kV/mm)</th><th>Ramp</th></tr></thead>
+              <tbody id="obs-tbody"><tr><td colspan="7" class="obs-empty">No breakdown trials recorded yet.<br />Press <b>START</b> to ramp the HV supply and record simulated breakdown voltages automatically.</td></tr></tbody>
+            </table>
+          </div>
+          <div class="disclaimer-box">Per IEC 60156, standard transformer oil evaluation averages 6 consecutive breakdown trials at 2.50 mm gap and 2.0 kV/s ramp rate. Exported CSV files are tagged as simulated educational data.</div>
+        </div>
+
+        <div class="panel-body" id="tab-manual">
+          <div class="manual-pills">
+            <button class="manual-pill active" data-manual="procedure">Procedure</button>
+            <button class="manual-pill" data-manual="theory">Theory</button>
+            <button class="manual-pill" data-manual="precautions">Precautions</button>
+            <button class="manual-pill" data-manual="conclusion">Conclusion</button>
+          </div>
+          <div class="manual-section active" id="manual-procedure">
+            <div class="card">
+              <h3>Experimental Procedure</h3>
+              <ol>
+                <li><strong>Inspect Apparatus:</strong> Rotate and zoom the 3D scene to inspect the transparent borosilicate test cell, transformer oil volume, spherical electrodes, micrometer assembly, and HV AC supply unit.</li>
+                <li><strong>Select Oil Sample:</strong> Choose the transformer oil condition (<em>New/Dry</em>, <em>In-Service Aged</em>, or <em>Moisture-Contaminated</em>) in Controls.</li>
+                <li><strong>Set Sphere Gap:</strong> Adjust <em>Sphere Gap Distance (d)</em> (IEC 60156 standard is <strong>2.50 mm</strong>) and electrode diameter; observe the 3D micrometer screw and sphere move live.</li>
+                <li><strong>Select Ramp Rate:</strong> Choose the AC voltage rise rate (standard is <strong>2.0 kV/s</strong>).</li>
+                <li><strong>Energize HV Supply:</strong> Click <strong>START</strong>. The variac dial rotates, the 50 Hz waveform grows, and the digital kV voltmeter ramps steadily upward.</li>
+                <li><strong>Observe Breakdown:</strong> At the critical electric field, an animated spark bridges the sphere gap, gas bubbles rise, and the HV breaker trips while latching the peak Breakdown Voltage (BDV).</li>
+                <li><strong>Repeat Trials:</strong> Click <strong>RESET</strong> and repeat for 6 trials to compute a mean BDV. Use <strong>STOP</strong> to pause or <strong>EMERGENCY STOP</strong> for immediate shutdown.</li>
+                <li><strong>Analyze &amp; Export:</strong> Review the Results tab for mean dielectric strength and export observations via <strong>Download CSV</strong>.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="manual-section" id="manual-theory">
+            <div class="card">
+              <h3>Dielectric Breakdown Theory</h3>
+              <p>Mineral transformer oil provides both <strong>electrical insulation</strong> and <strong>thermal cooling</strong>. Its insulating capability is measured by its <strong>Breakdown Voltage (BDV)</strong> — the minimum RMS AC voltage at which an arc channel bridges two immersed electrodes.</p>
+              <div class="formula-box" style="margin:9px 0;">E<sub>bd</sub> = V<sub>bd</sub> / d &nbsp;(kV/mm)</div>
+              <p><strong>Spherical electrodes</strong> of diameter <em>D</em> separated by a small gap <em>d</em> establish a quasi-uniform electric field in the central gap while suppressing sharp-edge corona. Beyond a critical field threshold, suspended micro-fibers, water droplets, and dissolved gases align along field lines and ionize via electron avalanche, initiating arc breakdown.</p>
+            </div>
+            <div class="card">
+              <h3>Factors Affecting Oil BDV</h3>
+              <ul>
+                <li><strong>Moisture &amp; Dissolved Water:</strong> Even 30–50 ppm of water drastically lowers BDV via high-permittivity polarization and vapor bubble formation.</li>
+                <li><strong>Suspended Carbon &amp; Fibers:</strong> Cellulose fibers or carbon particles migrate into the high-field gap and form conductive bridges.</li>
+                <li><strong>Gap Distance &amp; Sphere Geometry:</strong> Larger gaps raise BDV, while field non-uniformity grows slightly with <em>d/D</em>.</li>
+                <li><strong>Reference Benchmarks (2.5 mm):</strong> Clean dry oil &gt; <strong>50–60 kV</strong>; aged oil ~<strong>30–45 kV</strong>; wet/contaminated oil &lt; <strong>25 kV</strong>.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="manual-section" id="manual-precautions">
+            <div class="card">
+              <h3>Laboratory &amp; Simulation Precautions</h3>
+              <ul>
+                <li><strong>High-Voltage Safety Interlock:</strong> Never open the protective chamber or touch electrode stems while HV is energized; trigger <strong>EMERGENCY STOP</strong> immediately on any fault.</li>
+                <li><strong>Proper Grounding:</strong> Ensure the test chassis and grounded electrode terminal are connected to laboratory earth before energizing.</li>
+                <li><strong>Bubble-Free Oil Filling:</strong> Pour oil gently down the cell wall and allow settling so trapped air bubbles do not cause premature breakdowns.</li>
+                <li><strong>Clean &amp; Polished Spheres:</strong> Pitted or carbon-coated electrodes distort the local electric field and skew readings.</li>
+                <li><strong>Lock Parameters During Test:</strong> Never alter gap spacing or sphere diameter while HV is applied.</li>
+              </ul>
+            </div>
+            <div class="disclaimer-box"><strong>Educational Integrity:</strong> This 3D virtual lab is an educational simulator illustrating theoretical dielectric trends and dispersion for instruction; it must not be cited as physical lab test data.</div>
+          </div>
+          <div class="manual-section" id="manual-conclusion">
+            <div class="card">
+              <h3>Conclusion</h3>
+              <p>This virtual sphere-gap experiment demonstrates how transformer oil withstands increasing AC electric stress up to a critical dielectric threshold before abruptly transitioning into an ionized arc. Adjusting gap spacing, sphere diameter, and oil purity illustrates the direct link between field intensity, contamination, and dielectric strength.</p>
+              <div class="formula-box" id="dynamic-conclusion-box" style="margin-top:10px;text-align:left;font-size:.73rem;line-height:1.5;"><strong>Session Observation Summary:</strong><br />No trials recorded yet. Run tests in the Controls tab to generate live session statistics here.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id), $$ = (s) => document.querySelectorAll(s);
+      const OIL = {
+        new:          { name: "New Dry Oil",      E: 24.5, sc: .045, col: 0xdca128, em: 0x3a2204, op: .44 },
+        aged:         { name: "Aged Oil",         E: 15.2, sc: .065, col: 0xb6761b, em: 0x2b1703, op: .56 },
+        contaminated: { name: "Contaminated Oil", E:  8.8, sc: .090, col: 0x8f6b2d, em: 0x211808, op: .68 }
+      };
+      const st = {
+        mode: "STANDBY", kv: 0, peak: null, maxKV: 100, gap: 2.5, dia: 12.5, oil: "new", ramp: 2,
+        target: 58, efield: true, ruler: true, sound: false, sparkT: 0, sparkDur: .95,
+        trials: 0, obs: [], lastT: performance.now(), phase: 0
+      };
+      const calcTarget = () => {
+        const p = OIL[st.oil], m = p.E * st.gap / (1 + .32 * (st.gap / st.dia)) * 1.008;
+        return Math.min(st.maxKV, Math.max(2, +(m * (1 + (Math.random() + Math.random() - 1) * p.sc)).toFixed(2)));
+      };
+
+      const sfx = {
+        ctx: null, g: null,
+        init() {
+          if (this.ctx) return;
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+          this.ctx = new AC();
+          const o = this.ctx.createOscillator(), f = this.ctx.createBiquadFilter(); this.g = this.ctx.createGain();
+          o.type = "sawtooth"; o.frequency.value = 100; f.type = "lowpass"; f.frequency.value = 220; this.g.gain.value = 0;
+          o.connect(f); f.connect(this.g); this.g.connect(this.ctx.destination); o.start();
+        },
+        hum(kv, on) {
+          if (!this.ctx || !this.g) return;
+          if (!st.sound || !on) return this.g.gain.setTargetAtTime(0, this.ctx.currentTime, .04);
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          this.g.gain.setTargetAtTime(Math.min(.055, kv * .00055), this.ctx.currentTime, .05);
+        },
+        play(type) {
+          if (!st.sound) return; this.init(); if (!this.ctx) return;
+          if (this.ctx.state === "suspended") this.ctx.resume();
+          const t = this.ctx.currentTime;
+          if (type === "spark") {
+            const len = this.ctx.sampleRate * .28, buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), ch = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * .055));
+            const s = this.ctx.createBufferSource(), bp = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+            s.buffer = buf; bp.type = "bandpass"; bp.frequency.value = 1400; bp.Q.value = .8; g.gain.value = .32;
+            s.connect(bp); bp.connect(g); g.connect(this.ctx.destination); s.start();
+          } else {
+            const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            o.type = "triangle"; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(60, t + .08);
+            g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .08);
+            o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(t + .09);
+          }
+        }
+      };
+
+      if (typeof THREE === "undefined") { $("webgl-fallback").style.display = "grid"; return; }
+      let renderer;
+      try { renderer = new THREE.WebGLRenderer({ canvas: $("three-canvas"), antialias: true, powerPreference: "high-performance" }); }
+      catch (e) { $("webgl-fallback").style.display = "grid"; $("fallback-msg").textContent = "WebGL failed: " + e.message; return; }
+      Object.assign(renderer, { toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12, outputEncoding: THREE.sRGBEncoding });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const scene = new THREE.Scene(); scene.background = new THREE.Color(0x040916); scene.fog = new THREE.FogExp2(0x040916, .032);
+      const camera = new THREE.PerspectiveCamera(44, 1, .1, 100); camera.position.set(4.8, 3.8, 6.4);
+      const controls = new THREE.OrbitControls(camera, $("three-canvas"));
+      Object.assign(controls, { enableDamping: true, dampingFactor: .07, minDistance: 1.6, maxDistance: 16, maxPolarAngle: Math.PI * .495 });
+      controls.target.set(.2, 1.35, 0);
+      let camAnim = null; controls.addEventListener("start", () => camAnim = null);
+      const CAMS = { overview:[4.8,3.8,6.4,.2,1.35,0], gap:[.55,2.15,2.35,.55,1.9,0], cell:[1.9,2.8,3.2,.55,1.85,0], supply:[-3.8,3,3.8,-2.1,1.5,-.3], panel:[1.2,1.75,4.3,.55,.9,1.45] };
+
+      // Lights & Helpers
+      scene.add(new THREE.HemisphereLight(0x7cc4ff, 0x0a1326, .65));
+      const dl = new THREE.DirectionalLight(0xeef6ff, 1.25); dl.position.set(5.5, 9.5, 6); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048);
+      Object.assign(dl.shadow.camera, { near: 1, far: 26, left: -7, right: 7, top: 7, bottom: -7 }); dl.shadow.bias = -.0005; scene.add(dl);
+      const rim = new THREE.DirectionalLight(0x00e5ff, .7); rim.position.set(-6, 4.5, -5); scene.add(rim);
+      const oilLt = new THREE.PointLight(0xf59e0b, .65, 4.5); oilLt.position.set(.55, 2, .4); scene.add(oilLt);
+      const spkLt = new THREE.PointLight(0x7df9ff, 0, 12); spkLt.position.set(.55, 1.9, 0); scene.add(spkLt);
+
+      const mat = (c, r = .45, m = .7, ex = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...ex });
+      const add = (g, m, p = [0,0,0], par = scene, sh = true, r = null) => {
+        const o = new THREE.Mesh(g, m); o.position.set(...p); if (r) o.rotation.set(...r);
+        if (sh) o.castShadow = o.receiveShadow = true; par.add(o); return o;
+      };
+      const mkTex = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); fn(x); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return { x, t }; };
+      const [mDark, mSlt, mBrs, mChr, mCer, mIns, mCop, mRub] = [mat(0x0f1f3d,.48,.68), mat(0x1b2e52,.4,.75), mat(0xe2b144,.18,.92), mat(0xd9e4f2,.16,.94), mat(0xe6edf7,.28,.08), mat(0x7a3e2e,.3,.1), mat(0xc86d3b,.28,.88), mat(0x111827,.85,.05)];
+
+      // Bench, Grid & Apparatus Base
+      add(new THREE.BoxGeometry(16,.4,10), mat(0x091326,.72,.25), [0,-.2,0]);
+      const grid = new THREE.GridHelper(16, 32, 0x00e5ff, 0x122b54); grid.position.y = .003; grid.material.opacity = .32; grid.material.transparent = true; scene.add(grid);
+      const app = new THREE.Group(); scene.add(app);
+      [[-3.1,-1.6],[3.1,-1.6],[-3.1,1.6],[3.1,1.6]].forEach(([x,z]) => add(new THREE.CylinderGeometry(.16,.2,.1,18), mRub, [x,.05,z], app));
+      add(new THREE.BoxGeometry(6.8,.95,3.6), mDark, [0,.575,0], app);
+      add(new THREE.BoxGeometry(6.82,.035,.035), mat(0x00e5ff,.2,0,{emissive:0x00b4d8,emissiveIntensity:.85}), [0,1.04,1.8], app, false);
+      add(new THREE.BoxGeometry(6.6,.08,3.4), mSlt, [0,1.09,0], app);
+      add(new THREE.BoxGeometry(6.4,.72,.12), mat(0x081329,.38,.5), [0,.58,1.81], app, false, [-.14,0,0]);
+
+      // 3D Voltmeter, Nameplate, Variac, Lamps & Clickable E-Stop
+      const mtr = mkTex(512, 256, () => {});
+      const draw3DMeter = () => {
+        const c = mtr.x; c.fillStyle = "#030b1a"; c.fillRect(0,0,512,256); c.strokeStyle = "#0ea5e9"; c.lineWidth = 4; c.strokeRect(8,8,496,240);
+        c.fillStyle = "#38bdf8"; c.font = "bold 24px monospace"; c.fillText("HV AC DIGITAL VOLTMETER", 24, 44);
+        c.fillStyle = st.mode === "ESTOP" ? "#ef4444" : (st.kv > 35 ? "#fbbf24" : "#00e5ff");
+        c.font = "bold 92px monospace"; c.fillText(st.kv.toFixed(2).padStart(5,"0") + " kV", 24, 148);
+        c.fillStyle = "#94a3b8"; c.font = "bold 24px monospace";
+        c.fillText(st.peak !== null ? `PEAK BDV: ${st.peak.toFixed(2)} kV` : "PEAK BDV: --.-- kV", 24, 200);
+        c.fillStyle = st.mode === "ESTOP" ? "#f87171" : (st.mode === "RAMPING" ? "#fbbf24" : "#34d399");
+        c.fillText(`STATE: ${st.mode}`, 24, 232); mtr.t.needsUpdate = true;
+      };
+      add(new THREE.PlaneGeometry(1.45,.58), new THREE.MeshBasicMaterial({map:mtr.t}), [-.35,.6,1.878], app, false, [-.14,0,0]);
+      add(new THREE.BoxGeometry(1.54,.66,.04), mChr, [-.35,.6,1.855], app, false, [-.14,0,0]);
+
+      const npTex = mkTex(512, 192, (c) => {
+        c.fillStyle = "#08142b"; c.fillRect(0,0,512,192); c.strokeStyle = "#38bdf8"; c.lineWidth = 4; c.strokeRect(6,6,500,180);
+        c.fillStyle = "#f8fafc"; c.font = "bold 28px sans-serif"; c.fillText("HV OIL BDV TEST SET", 24, 52);
+        c.fillStyle = "#38bdf8"; c.font = "22px monospace"; c.fillText("MODEL: VSL-100AC | 0-100 kV RMS", 24, 96);
+        c.fillStyle = "#fbbf24"; c.font = "bold 22px sans-serif"; c.fillText("⚠ DANGER: HIGH VOLTAGE AC", 24, 146);
+      }).t;
+      add(new THREE.PlaneGeometry(1.3,.48), new THREE.MeshBasicMaterial({map:npTex}), [-2.35,.44,1.875], app, false, [-.14,0,0]);
+
+      const vGrp = new THREE.Group(); vGrp.position.set(1.15,.58,1.88); vGrp.rotation.x = -.14; app.add(vGrp);
+      add(new THREE.CylinderGeometry(.27,.27,.04,32), mSlt, [0,0,0], vGrp, false, [Math.PI/2,0,0]);
+      const vKnob = new THREE.Group(); vGrp.add(vKnob);
+      add(new THREE.CylinderGeometry(.18,.2,.14,28), mRub, [0,0,.08], vKnob, false, [Math.PI/2,0,0]);
+      add(new THREE.BoxGeometry(.03,.12,.03), new THREE.MeshBasicMaterial({color:0x00e5ff}), [0,.08,.155], vKnob, false);
+
+      const mkLamp = (x, col, i = .2) => {
+        add(new THREE.CylinderGeometry(.065,.07,.05,18), mChr, [x,.72,1.86], app, false, [Math.PI/2-.14,0,0]);
+        const lm = mat(col,.2,0,{emissive:col,emissiveIntensity:i}); add(new THREE.SphereGeometry(.052,16,16), lm, [x,.725,1.885], app, false); return lm;
+      };
+      mkLamp(-1.55, 0x10b981, 1.4); const lampHV = mkLamp(-1.85, 0xf59e0b), lampTrip = mkLamp(-2.15, 0x00e5ff);
+
+      const esGrp = new THREE.Group(); esGrp.position.set(2.35,.58,1.88); esGrp.rotation.x = -.14; app.add(esGrp);
+      add(new THREE.BoxGeometry(.38,.38,.06), mat(0xeab308,.4,.1), [0,0,0], esGrp, false);
+      const esMat = mat(0xdc2626,.25,.1,{emissive:0x991b1b,emissiveIntensity:.5}), esBtn = add(new THREE.CylinderGeometry(.14,.11,.14,24), esMat, [0,0,.09], esGrp, false, [Math.PI/2,0,0]);
+
+      // HV Transformer Unit
+      const hv = new THREE.Group(); hv.position.set(-2.05,1.13,-.2); app.add(hv);
+      add(new THREE.BoxGeometry(1.75,1.35,1.75), mSlt, [0,.675,0], hv);
+      for (let i = -3; i <= 3; i++) add(new THREE.BoxGeometry(.14,1.05,.045), mDark, [-.92,.65,i*.2], hv);
+      const wTex = mkTex(256, 128, (c) => {
+        c.fillStyle = "#f59e0b"; c.fillRect(0,0,256,128); c.strokeStyle = "#111827"; c.lineWidth = 8; c.strokeRect(4,4,248,120);
+        c.fillStyle = "#111827"; c.font = "bold 24px sans-serif"; c.fillText("HIGH VOLTAGE",34,48); c.font = "bold 22px monospace"; c.fillText("HV AC SUPPLY",44,84); c.fillText("100 kV MAX",58,112);
+      }).t;
+      add(new THREE.PlaneGeometry(.75,.375), new THREE.MeshBasicMaterial({map:wTex}), [0,.72,.88], hv, false);
+      [[.35,.22,.76],[-.35,-.22,.56]].forEach(([x,z,h]) => {
+        const bg = new THREE.Group(); bg.position.set(x,1.35,z); hv.add(bg);
+        add(new THREE.CylinderGeometry(.08,.11,h,20), mIns, [0,h/2,0], bg);
+        for (let s = 0; s < 5; s++) add(new THREE.CylinderGeometry(.145,.175,.045,22), mIns, [0,.12+s*((h-.22)/4),0], bg);
+        add(new THREE.CylinderGeometry(.055,.055,.12,16), mBrs, [0,h+.05,0], bg, false);
+        add(new THREE.SphereGeometry(.07,16,16), mBrs, [0,h+.12,0], bg, false);
       });
-      ctx.stroke();
-    }
-  }
-  function setStatus(message, warn=false){statusBox.textContent=message;statusBox.classList.toggle('warn',warn);}
-  function updateReadings(){
-    voltageText.textContent=voltage.toFixed(0);liveVoltage.textContent=voltage.toFixed(0);
-    gapText.textContent=Number(gapSlider.value).toFixed(1);
-    voltageSlider.value=voltage;
-    drawChart();
-  }
-  function finishTest(){
-    running=false;paused=false;pauseBtn.disabled=true;pauseBtn.textContent='Pause';startBtn.disabled=false;
-    completed++;
-    breakVoltage.textContent=breakdownAt.toFixed(1);
-    results.unshift({run:completed,gap:Number(gapSlider.value).toFixed(1),kv:breakdownAt.toFixed(1),status:'Breakdown'});
-    resultBody.innerHTML=results.slice(0,6).map(r=>`<tr><td>${r.run}</td><td>${r.gap}</td><td>${r.kv}</td><td style="color:#ffd49a">${r.status}</td></tr>`).join('');
-    drawSpark(true);sparkUntil=time+1.2;
-    setStatus('Breakdown detected in the simulation at '+breakdownAt.toFixed(1)+' kV. Reset to run another test.',true);
-  }
-  function tick(){
-    if(!running || paused) return;
-    time+=.12;
-    voltage=Math.min(80,voltage+.7);
-    // Demonstration-only threshold; not a physical prediction.
-    const gap=Number(gapSlider.value);
-    const threshold=22 + gap*8 + (Math.random()-.5)*5;
-    if(voltage>=threshold){
-      voltage=threshold; history.push(voltage); updateReadings(); finishTest(); return;
-    }
-    history.push(voltage);
-    if(history.length>90)history.shift();
-    updateReadings();
-    setStatus('Voltage is increasing… no breakdown detected yet.');
-    setTimeout(tick,90);
-  }
-  startBtn.addEventListener('click',()=>{
-    if(running)return;
-    if(breakdownAt!==null){resetTest();}
-    running=true;paused=false;startBtn.disabled=true;pauseBtn.disabled=false;
-    setStatus('Test running. Voltage is increasing in the virtual model.');
-    tick();
-  });
-  pauseBtn.addEventListener('click',()=>{
-    if(!running)return;
-    paused=!paused;pauseBtn.textContent=paused?'Resume':'Pause';
-    if(paused)setStatus('Test paused. Press Resume to continue.');
-    else {setStatus('Test resumed.');tick();}
-  });
-  resetBtn.addEventListener('click',resetTest);
-  function resetTest(){
-    running=false;paused=false;voltage=0;time=0;breakdownAt=null;history=[];sparkUntil=0;
-    breakVoltage.textContent='—';startBtn.disabled=false;pauseBtn.disabled=true;pauseBtn.textContent='Pause';
-    drawSpark(false);updateReadings();setStatus('Ready. Press “Start Test” to increase the simulated voltage.');
-  }
-  voltageSlider.addEventListener('input',()=>{
-    if(running)return;
-    voltage=Number(voltageSlider.value);history.push(voltage);if(history.length>90)history.shift();
-    updateReadings();setStatus('Manual voltage selected. Press Start Test to run the simulation.');
-  });
-  gapSlider.addEventListener('input',()=>{gapText.textContent=Number(gapSlider.value).toFixed(1);});
-  window.addEventListener('resize',drawChart);
-  init3D(); updateReadings();
-})();
-</script>
+
+      // Oil Test Cell & Electrodes
+      const cellX = .95, cell = new THREE.Group(); cell.position.set(cellX,1.13,0); app.add(cell);
+      add(new THREE.BoxGeometry(2.55,.1,1.65), mDark, [0,.05,0], cell);
+      [[-.95,-.58],[.95,-.58],[-.95,.58],[.95,.58]].forEach(([x,z]) => add(new THREE.CylinderGeometry(.075,.09,.22,16), mCer, [x,.21,z], cell));
+      add(new THREE.BoxGeometry(2.2,.06,1.38), mSlt, [0,.35,0], cell);
+
+      const vW = 1.72, vH = 1.24, vD = 1.12, vBot = .39, oilH = .96, elecY = vBot + .52;
+      const oilMat = new THREE.MeshPhysicalMaterial({color:OIL.new.col,emissive:OIL.new.em,emissiveIntensity:.35,transparent:true,opacity:OIL.new.op,roughness:.12,metalness:.02,depthWrite:false});
+      add(new THREE.BoxGeometry(vW-.07,oilH,vD-.07), oilMat, [0,vBot+oilH/2+.015,0], cell, false).renderOrder = 1;
+      const meniscus = add(new THREE.PlaneGeometry(vW-.07,vD-.07), new THREE.MeshPhysicalMaterial({color:0xfbbf24,transparent:true,opacity:.55,roughness:.05,metalness:.1,side:THREE.DoubleSide,depthWrite:false}), [0,vBot+oilH+.016,0], cell, false, [-Math.PI/2,0,0]);
+      meniscus.renderOrder = 2;
+      const glass = add(new THREE.BoxGeometry(vW,vH,vD), new THREE.MeshPhysicalMaterial({color:0xdcf4ff,transparent:true,opacity:.22,roughness:.06,metalness:.08,reflectivity:.9,clearcoat:1,clearcoatRoughness:.05,depthWrite:false}), [0,vBot+vH/2,0], cell, false);
+      glass.renderOrder = 3;
+      const gEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(vW,vH,vD)), new THREE.LineBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.6}));
+      gEdges.position.copy(glass.position); cell.add(gEdges);
+      [-vW/2, vW/2].forEach((gx) => add(new THREE.CylinderGeometry(.13,.13,.09,24), mCer, [gx,elecY,0], cell, false, [0,0,Math.PI/2]));
+
+      const lGrp = new THREE.Group(), rGrp = new THREE.Group(); lGrp.position.set(0,elecY,0); rGrp.position.set(0,elecY,0); cell.add(lGrp, rGrp);
+      const lShLen = .78, lShaft = add(new THREE.CylinderGeometry(.042,.042,lShLen,20), mBrs, [0,0,0], lGrp, true, [0,0,Math.PI/2]);
+      add(new THREE.CylinderGeometry(.06,.06,.18,18), mCop, [-vW/2-.28,.06,0], lGrp, false);
+      add(new THREE.CylinderGeometry(.065,.085,.72,18), mCer, [-vW/2-.28,-.44,0], lGrp);
+      const sGeo = new THREE.SphereGeometry(1,32,24), lSph = add(sGeo, mBrs, [0,0,0], lGrp), rSph = add(sGeo, mBrs, [0,0,0], rGrp);
+      const rShaft = add(new THREE.CylinderGeometry(.042,.042,1.32,20), mChr, [0,0,0], rGrp, true, [0,0,Math.PI/2]);
+
+      const mGrp = new THREE.Group(); mGrp.position.set(vW/2+.34,elecY,0); cell.add(mGrp);
+      add(new THREE.BoxGeometry(.14,.62,.24), mDark, [0,-.26,0], mGrp);
+      add(new THREE.CylinderGeometry(.085,.085,.38,24), mChr, [.12,0,0], mGrp, false, [0,0,Math.PI/2]);
+      const mThim = add(new THREE.CylinderGeometry(.115,.115,.34,24), mSlt, [.38,0,0], mGrp, false, [0,0,Math.PI/2]);
+      for (let r = -2; r <= 2; r++) add(new THREE.TorusGeometry(.116,.008,8,24), mat(0x38bdf8,.3,.7), [.38+r*.055,0,0], mGrp, false, [0,Math.PI/2,0]);
+      add(new THREE.CylinderGeometry(.045,.045,.14,16), mBrs, [vW/2+.34,elecY-.5,.14], cell, false);
+
+      const rulerGrp = new THREE.Group(); rulerGrp.position.set(0,elecY+.34,0); cell.add(rulerGrp);
+      const rulerLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color:0x00e5ff,transparent:true,opacity:.85}));
+      rulerGrp.add(rulerLines);
+      [[[[-1.7,3.38,.02],[-1.15,3.35,.15],[-.65,2.55,.05],[cellX-vW/2-.28,1.13+elecY+.14,0]],0xdc2626,.026],
+       [[[-2.4,3.16,-.42],[-1.5,2.4,-1.05],[1.2,1.5,-.95],[cellX+vW/2+.34,1.13+elecY-.45,.14]],0x1e293b,.024]].forEach(([pts,col,rad]) =>
+        add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p)=>new THREE.Vector3(...p))),32,rad,12,false), mat(col,.55,.15), [0,0,0], app));
+
+      // E-Field, Particles, Bubbles & Spark
+      const efMat = new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+      const efGlow = add(new THREE.SphereGeometry(.5,20,16), efMat, [0,elecY,0], cell, false); efGlow.renderOrder = 4;
+
+      const pN = 85, pPos = new Float32Array(pN*3), pVel = [];
+      for (let i = 0; i < pN; i++) {
+        pPos[i*3] = (Math.random()-.5)*(vW-.18); pPos[i*3+1] = vBot+.06+Math.random()*(oilH-.1); pPos[i*3+2] = (Math.random()-.5)*(vD-.18);
+        pVel.push({vx:(Math.random()-.5)*.08, vy:.02+Math.random()*.05, vz:(Math.random()-.5)*.08});
+      }
+      const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.BufferAttribute(pPos,3));
+      const pPts = new THREE.Points(pGeo, new THREE.PointsMaterial({color:0xfde68a,size:.022,transparent:true,opacity:.45,depthWrite:false})); pPts.renderOrder = 2; cell.add(pPts);
+
+      const bN = 32, bPos = new Float32Array(bN*3), bAct = Array(bN).fill(false), bSpd = new Float32Array(bN);
+      for (let i = 0; i < bN; i++) bPos[i*3+1] = -99;
+      const bGeo = new THREE.BufferGeometry(); bGeo.setAttribute("position", new THREE.BufferAttribute(bPos,3));
+      const bPts = new THREE.Points(bGeo, new THREE.PointsMaterial({color:0xe0f2fe,size:.042,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false})); bPts.renderOrder = 4; cell.add(bPts);
+
+      const spkGrp = new THREE.Group(); spkGrp.position.set(0,elecY,0); spkGrp.visible = false; spkGrp.renderOrder = 5; cell.add(spkGrp);
+      const segs = 14, arcs = [0xffffff,0x7df9ff,0x38bdf8,0x38bdf8].map((col) => {
+        const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array((segs+1)*3),3));
+        const m = new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
+        const l = new THREE.Line(g, m); l.renderOrder = 5; spkGrp.add(l); return {g, m};
+      });
+      const hMat = new THREE.MeshBasicMaterial({color:0xa5f3fc,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+      const halo = add(new THREE.SphereGeometry(.14,16,16), hMat, [0,0,0], spkGrp, false); halo.renderOrder = 5;
+
+      const MM2S = .115; let gapL = -.14, gapR = .14;
+      const updateElectrodes = () => {
+        const r = (st.dia/2)*.0135, vg = st.gap*MM2S; lSph.scale.setScalar(r); rSph.scale.setScalar(r);
+        gapL = -vg/2; gapR = vg/2;
+        const lc = gapL - r, rc = gapR + r, lp = -vW/2 - .28, sp = lc - lp;
+        lSph.position.set(lc,0,0); lShaft.scale.set(1,sp/lShLen,1); lShaft.position.set(lp+sp/2,0,0);
+        rSph.position.set(rc,0,0); rShaft.position.set(rc+.66,0,0);
+        mThim.position.x = .34 + (st.gap-.5)*MM2S*.65; mThim.rotation.x = st.gap*3.2;
+        rulerLines.geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array([gapL,0,0,gapR,0,0,gapL,-.18,0,gapL,.06,0,gapR,-.18,0,gapR,.06,0]),3));
+        rulerLines.geometry.attributes.position.needsUpdate = true; rulerGrp.visible = st.ruler;
+        efGlow.scale.set(Math.max(.08,vg*1.15), r*1.35, r*1.35);
+      };
+      updateElectrodes();
+
+      const updateSpark = () => {
+        const sp = gapR - gapL, amp = Math.max(.025, sp*.26);
+        arcs.forEach((a, i) => {
+          const arr = a.g.attributes.position.array, k = i ? 1.45 : .85;
+          for (let s = 0; s <= segs; s++) {
+            const t = s/segs, env = Math.sin(t*Math.PI);
+            arr[s*3] = gapL + t*sp; arr[s*3+1] = (Math.random()-.5)*amp*env*k; arr[s*3+2] = (Math.random()-.5)*amp*env*k;
+          }
+          a.g.attributes.position.needsUpdate = true;
+        });
+      };
+
+      // Raycast 3D E-Stop
+      const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = {x:0,y:0};
+      const hitE = (e) => {
+        const rc = $("three-canvas").getBoundingClientRect();
+        ptr.x = ((e.clientX-rc.left)/rc.width)*2-1; ptr.y = -((e.clientY-rc.top)/rc.height)*2+1;
+        ray.setFromCamera(ptr, camera); return ray.intersectObject(esBtn, false).length > 0;
+      };
+      $("three-canvas").addEventListener("pointerdown", (e) => down = {x:e.clientX,y:e.clientY});
+      $("three-canvas").addEventListener("pointermove", (e) => $("three-canvas").style.cursor = hitE(e) ? "pointer" : "grab");
+      $("three-canvas").addEventListener("pointerup", (e) => { if (Math.hypot(e.clientX-down.x, e.clientY-down.y) <= 6 && hitE(e)) toggleEstop(); });
+
+      // State Machine & UI
+      const syncUI = () => {
+        const [cls, lbl] = {STANDBY:["ready","STANDBY"],STOPPED:["ready","STOPPED"],RAMPING:["energized","HV ENERGIZED"],BREAKDOWN:["breakdown","BREAKDOWN TRIP"],ESTOP:["estop","E-STOP LATCHED"]}[st.mode];
+        $("status-pill").className = "status-pill " + cls; $("status-text").textContent = lbl;
+        const kv = $("hud-kv"); kv.textContent = st.kv.toFixed(2);
+        kv.classList.toggle("estop-txt", st.mode === "ESTOP"); kv.classList.toggle("hv-high", st.mode !== "ESTOP" && st.kv > 35);
+        $("hud-kv-bar").style.width = Math.min(100, st.kv) + "%";
+        $("hud-peak-bdv").textContent = st.peak !== null ? st.peak.toFixed(2) + " kV" : "--.-- kV";
+        $("hud-efield").textContent = (st.kv / st.gap).toFixed(2) + " kV/mm";
+        $("scope-peak-lbl").textContent = (st.kv * Math.SQRT2).toFixed(1) + " kVp";
+        $("chip-gap").textContent = st.gap.toFixed(2) + " mm"; $("chip-sphere").textContent = "Ø " + st.dia.toFixed(1) + " mm";
+        $("chip-oil").textContent = OIL[st.oil].name; $("chip-ramp").textContent = st.ramp.toFixed(1) + " kV/s";
+
+        const ramp = st.mode === "RAMPING", estop = st.mode === "ESTOP";
+        $("btn-start").disabled = ramp || estop || st.mode === "BREAKDOWN"; $("btn-stop").disabled = !ramp; $("btn-reset").disabled = ramp;
+        $("slider-gap").disabled = ramp; $("select-oil").disabled = ramp;
+        $$("#sphere-seg .seg-btn, #ramp-seg .seg-btn").forEach((b) => b.disabled = ramp);
+        $("lock-hint").style.display = ramp ? "inline" : "none";
+        $("btn-estop").classList.toggle("latched", estop); $("estop-btn-text").textContent = estop ? "RELEASE E-STOP" : "EMERGENCY STOP";
+        esBtn.position.z = estop ? .04 : .09; esMat.emissiveIntensity = estop ? 1.6 : .45;
+        lampHV.emissiveIntensity = ramp ? 1.8 : .15; lampTrip.emissiveIntensity = st.mode === "BREAKDOWN" ? 1.8 : .15;
+        vKnob.rotation.z = -(st.kv / st.maxKV) * Math.PI * 1.55;
+        draw3DMeter();
+      };
+
+      const renderObs = () => {
+        const obs = st.obs, n = obs.length;
+        $("obs-count-badge").textContent = n; $("stat-count").textContent = n;
+        $("btn-csv").disabled = $("btn-clear-obs").disabled = !n; $("iec-progress-lbl").textContent = `${n} / 6`;
+        [...$("iec-dots").children].forEach((d, i) => d.classList.toggle("filled", i < Math.min(6, n)));
+        if (!n) {
+          $("stat-mean-bdv").textContent = "-- kV"; $("stat-mean-e").textContent = "-- kV/mm"; $("stat-std").textContent = "-- kV";
+          $("obs-tbody").innerHTML = '<tr><td colspan="7" class="obs-empty">No breakdown trials recorded yet.<br />Press <b>START</b> to ramp the HV supply and record simulated breakdown voltages automatically.</td></tr>';
+          $("dynamic-conclusion-box").innerHTML = "<strong>Session Observation Summary:</strong><br />No trials recorded yet. Run tests in the Controls tab to generate live session statistics here.";
+          return;
+        }
+        const mB = obs.reduce((a, r) => a + r.bdv, 0) / n, mE = obs.reduce((a, r) => a + r.E, 0) / n;
+        const sd = Math.sqrt(obs.reduce((a, r) => a + (r.bdv - mB) ** 2, 0) / n);
+        $("stat-mean-bdv").textContent = mB.toFixed(2) + " kV"; $("stat-mean-e").textContent = mE.toFixed(2) + " kV/mm"; $("stat-std").textContent = sd.toFixed(2) + " kV";
+        $("obs-tbody").innerHTML = obs.map((r) => `<tr><td>${r.trial}</td><td>${r.oil}</td><td>${r.gap.toFixed(2)}</td><td>${r.dia.toFixed(1)}</td><td style="color:var(--cyan);font-weight:700;">${r.bdv.toFixed(2)}</td><td style="color:#34d399;">${r.E.toFixed(2)}</td><td>${r.ramp.toFixed(1)} kV/s</td></tr>`).join("");
+        const v = mE >= 20 ? "High dielectric integrity (Consistent with clean, dry insulating oil)" : (mE < 12 ? "Severely degraded dielectric strength (Indicates moisture/contamination; requires filtration)" : "Adequate for medium-voltage service");
+        $("dynamic-conclusion-box").innerHTML = `<strong>Session Observation Summary (${n} simulated trial${n > 1 ? "s" : ""}):</strong><br />Mean BDV: <strong>${mB.toFixed(2)} kV</strong> &bull; Mean Strength: <strong>${mE.toFixed(2)} kV/mm</strong> &bull; Std. Dev: <strong>${sd.toFixed(2)} kV</strong><br />Assessment: ${v}.`;
+      };
+
+      const clearHV = (mode) => { st.mode = mode; st.kv = 0; st.sparkT = 0; spkGrp.visible = false; spkLt.intensity = 0; efMat.opacity = 0; $("bdv-banner").classList.remove("visible"); sfx.hum(0, false); };
+      const toggleEstop = () => { if (st.mode === "ESTOP") { st.mode = "STANDBY"; st.kv = 0; } else { clearHV("ESTOP"); sfx.play("click"); } syncUI(); };
+      const triggerBDV = (bdv) => {
+        st.mode = "BREAKDOWN"; st.peak = bdv; st.kv = 0; st.sparkT = st.sparkDur; spkGrp.visible = true; updateSpark();
+        for (let i = 0; i < bN; i++) { bPos[i*3] = (Math.random()-.5)*Math.max(.14,gapR-gapL); bPos[i*3+1] = elecY+(Math.random()-.5)*.08; bPos[i*3+2] = (Math.random()-.5)*.1; bAct[i] = true; bSpd[i] = .25+Math.random()*.42; }
+        bGeo.attributes.position.needsUpdate = true; sfx.hum(0, false); sfx.play("spark");
+        const E = +(bdv / st.gap).toFixed(2);
+        $("bdv-banner-text").textContent = `BDV: ${bdv.toFixed(2)} kV (${E.toFixed(2)} kV/mm)`; $("bdv-banner").classList.add("visible");
+        st.obs.push({ trial: ++st.trials, ts: new Date().toLocaleTimeString(), oil: OIL[st.oil].name, gap: st.gap, dia: st.dia, bdv, E, ramp: st.ramp });
+        renderObs(); syncUI();
+      };
+
+      $("btn-start").onclick = () => {
+        if (st.mode !== "STANDBY" && st.mode !== "STOPPED") return;
+        if (st.mode === "STANDBY") { st.kv = 0; st.peak = null; st.target = calcTarget(); }
+        $("bdv-banner").classList.remove("visible"); st.mode = "RAMPING"; if (st.sound) sfx.init(); syncUI();
+      };
+      $("btn-stop").onclick = () => { if (st.mode === "RAMPING") { st.mode = "STOPPED"; sfx.hum(0, false); sfx.play("click"); syncUI(); } };
+      $("btn-reset").onclick = () => { if (st.mode !== "RAMPING") { st.peak = null; clearHV("STANDBY"); syncUI(); } };
+      $("btn-estop").onclick = toggleEstop;
+      $("btn-audio").onclick = () => {
+        st.sound = !st.sound; if (st.sound) sfx.init(); else sfx.hum(0, false);
+        $("btn-audio").classList.toggle("active", st.sound); $("audio-icon").innerHTML = st.sound ? "&#128266;" : "&#128263;"; $("audio-label").textContent = st.sound ? "Audio On" : "Audio Off";
+      };
+      $("slider-gap").oninput = (e) => { st.gap = +e.target.value; $("val-gap").textContent = st.gap.toFixed(2) + " mm"; if (st.mode === "STOPPED") st.target = calcTarget(); updateElectrodes(); syncUI(); };
+      $("select-oil").onchange = (e) => { st.oil = e.target.value; const p = OIL[st.oil]; oilMat.color.setHex(p.col); oilMat.emissive.setHex(p.em); oilMat.opacity = p.op; if (st.mode === "STOPPED") st.target = calcTarget(); syncUI(); };
+      const bindSeg = (sel, prop, id, suf, fn) => $$(sel).forEach((b) => b.onclick = () => {
+        $$(sel).forEach((x) => x.classList.remove("active")); b.classList.add("active");
+        st[prop] = +b.dataset[prop === "dia" ? "sphere" : "ramp"]; $(id).textContent = st[prop].toFixed(1) + suf;
+        if (fn) fn(); syncUI();
+      });
+      bindSeg("#sphere-seg .seg-btn", "dia", "val-sphere", " mm", () => { if (st.mode === "STOPPED") st.target = calcTarget(); updateElectrodes(); });
+      bindSeg("#ramp-seg .seg-btn", "ramp", "val-ramp", " kV/s");
+      $("chk-efield").onchange = (e) => { st.efield = e.target.checked; if (!st.efield) efMat.opacity = 0; };
+      $("chk-ruler").onchange = (e) => { st.ruler = e.target.checked; rulerGrp.visible = st.ruler; };
+      $("btn-clear-obs").onclick = () => { st.obs = []; st.trials = 0; renderObs(); };
+      $("btn-csv").onclick = () => {
+        if (!st.obs.length) return;
+        const hdr = "Trial,Timestamp,Oil_Sample,Gap_mm,Sphere_Diameter_mm,Ramp_Rate_kV_per_s,Breakdown_Voltage_kV,Dielectric_Strength_kV_per_mm,Simulation_Note";
+        const rows = st.obs.map((r) => [r.trial, `"${r.ts}"`, `"${r.oil}"`, r.gap.toFixed(2), r.dia.toFixed(1), r.ramp.toFixed(1), r.bdv.toFixed(2), r.E.toFixed(2), '"Educational Virtual Simulation"'].join(","));
+        const mB = st.obs.reduce((a, r) => a + r.bdv, 0) / st.obs.length, mE = st.obs.reduce((a, r) => a + r.E, 0) / st.obs.length;
+        rows.push("", `Summary,Trials=${st.obs.length},,,,Mean_BDV_kV,${mB.toFixed(2)},${mE.toFixed(2)},"Simulated Mean"`);
+        const a = document.createElement("a"), u = URL.createObjectURL(new Blob([hdr + "\n" + rows.join("\n")], { type: "text/csv;charset=utf-8;" }));
+        a.href = u; a.download = `transformer_oil_bdv_simulation_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+      };
+      const bindTabs = (bs, ps, pre, at) => $$(bs).forEach((b) => b.onclick = () => { $$(bs).forEach((x) => x.classList.remove("active")); $$(ps).forEach((x) => x.classList.remove("active")); b.classList.add("active"); $(pre + b.dataset[at]).classList.add("active"); });
+      bindTabs(".tab-btn", ".panel-body", "tab-", "tab"); bindTabs(".manual-pill", ".manual-section", "manual-", "manual");
+      $$(".cam-btn").forEach((b) => b.onclick = () => {
+        $$(".cam-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active");
+        const c = CAMS[b.dataset.cam]; if (c) camAnim = { fp: camera.position.clone(), tp: new THREE.Vector3(c[0],c[1],c[2]), ft: controls.target.clone(), tt: new THREE.Vector3(c[3],c[4],c[5]), t: 0 };
+      });
+
+      const sCtx = $("scope-canvas").getContext("2d"), onResize = () => {
+        const w = $("viewport-wrap").clientWidth, h = $("viewport-wrap").clientHeight;
+        if (w && h) { camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false); }
+      };
+      window.addEventListener("resize", onResize); if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe($("viewport-wrap")); onResize();
+
+      let uiTick = 0;
+      const animate = (now) => {
+        requestAnimationFrame(animate);
+        const dt = Math.min(.05, (now - st.lastT) / 1000); st.lastT = now;
+        if (camAnim) {
+          camAnim.t = Math.min(1, camAnim.t + dt * 2.8); const e = 1 - (1 - camAnim.t) ** 3;
+          camera.position.lerpVectors(camAnim.fp, camAnim.tp, e); controls.target.lerpVectors(camAnim.ft, camAnim.tt, e);
+          if (camAnim.t >= 1) camAnim = null;
+        }
+        controls.update();
+
+        if (st.mode === "RAMPING") {
+          st.kv += st.ramp * dt; sfx.hum(st.kv, true);
+          if (st.kv >= st.target) triggerBDV(st.target);
+          else { const s = st.efield ? Math.max(0, st.kv / st.target - .35) / .65 : 0; efMat.opacity = s ? Math.min(.55, s * .52 + Math.sin(now * .025) * .06 * s) : 0; }
+          if ((uiTick += dt) >= .04) { uiTick = 0; syncUI(); }
+        }
+        if (st.sparkT > 0) {
+          st.sparkT = Math.max(0, st.sparkT - dt); const dec = st.sparkT / st.sparkDur, flk = .55 + Math.random() * .65;
+          updateSpark(); spkLt.intensity = 9.5 * dec * flk; hMat.opacity = .8 * dec * flk; halo.scale.setScalar(.8 + Math.random() * .5);
+          arcs.forEach((a) => a.m.opacity = Math.min(1, dec * 1.4 * flk));
+          if (st.sparkT <= 0) { spkGrp.visible = false; spkLt.intensity = 0; hMat.opacity = 0; }
+        }
+
+        const pull = st.mode === "RAMPING" ? (st.kv / st.maxKV) * .6 : 0;
+        for (let i = 0; i < pN; i++) {
+          const x = i * 3; pPos[x] += pVel[i].vx * dt * (1 + pull * 4); pPos[x+1] += pVel[i].vy * dt * (1 + pull * 5); pPos[x+2] += pVel[i].vz * dt * (1 + pull * 4);
+          if (pull > .15) { pPos[x] -= pPos[x] * .35 * pull * dt; pPos[x+2] -= pPos[x+2] * .35 * pull * dt; }
+          if (pPos[x+1] > vBot + oilH - .03) { pPos[x+1] = vBot + .05; pPos[x] = (Math.random() - .5) * (vW - .2); pPos[x+2] = (Math.random() - .5) * (vD - .2); }
+          if (Math.abs(pPos[x]) > (vW - .16) / 2) pVel[i].vx *= -1; if (Math.abs(pPos[x+2]) > (vD - .16) / 2) pVel[i].vz *= -1;
+        }
+        pGeo.attributes.position.needsUpdate = true;
+
+        let bm = false;
+        for (let i = 0; i < bN; i++) if (bAct[i]) { bm = true; bPos[i*3+1] += bSpd[i] * dt; bPos[i*3] += Math.sin(now * .015 + i) * .002; if (bPos[i*3+1] >= vBot + oilH) { bAct[i] = false; bPos[i*3+1] = -99; } }
+        if (bm) bGeo.attributes.position.needsUpdate = true;
+
+        meniscus.position.y = vBot + oilH + .016 + Math.sin(now * .003) * .002;
+        sCtx.clearRect(0,0,260,44); sCtx.strokeStyle = "rgba(56,189,248,.18)"; sCtx.lineWidth = 1; sCtx.beginPath(); sCtx.moveTo(0,22); sCtx.lineTo(260,22); sCtx.stroke();
+        st.phase += dt * 11; const amp = Math.max(1.2, (st.mode === "BREAKDOWN" && st.sparkT > 0 ? .9 : st.kv / st.maxKV) * 19);
+        sCtx.beginPath(); sCtx.lineWidth = 2; sCtx.strokeStyle = st.sparkT > 0 ? "#fff" : (st.kv > 35 ? "#fbbf24" : "#00e5ff");
+        for (let x = 0; x <= 260; x += 2) { const y = 22 - (Math.sin((x/260) * Math.PI * 6 + st.phase) * amp + (st.sparkT > 0 ? (Math.random() - .5) * 18 : 0)); x ? sCtx.lineTo(x, y) : sCtx.moveTo(x, y); }
+        sCtx.stroke();
+        renderer.render(scene, camera);
+      };
+      syncUI(); renderObs(); requestAnimationFrame(animate);
+    })();
+  </script>
 </body>
 </html>

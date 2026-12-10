@@ -2,37 +2,88 @@
   "version": 2.0,
   "questions": [
     {
-      "question": "This is a Sample Question 1?",
+      "question": "If a 2.50 mm transformer oil gap breaks down at 55.0 kV RMS, what is the apparent dielectric strength E_bd?",
       "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
+        "a": "11.0 kV/mm",
+        "b": "22.0 kV/mm",
+        "c": "27.5 kV/mm",
+        "d": "137.5 kV/mm"
       },
       "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
+        "a": "55.0 / 2.50 is not 11.0 kV/mm.",
+        "b": "Correct! E_bd = V_bd / d = 55.0 kV / 2.50 mm = 22.0 kV/mm.",
+        "c": "27.5 kV/mm corresponds to a 2.0 mm gap, not 2.50 mm.",
+        "d": "137.5 is the product V_bd * d rather than the ratio V_bd / d."
       },
-      "correctAnswer": "a",
+      "correctAnswer": "b",
       "difficulty": "beginner"
     },
     {
-      "question": "This is a Sample Question 2?",
+      "question": "How many consecutive breakdown trials are typically averaged to report a standard IEC 60156 BDV result?",
       "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
+        "a": "1 single reading",
+        "b": "2 readings",
+        "c": "6 readings",
+        "d": "20 readings"
       },
       "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
+        "a": "A single reading is unreliable due to statistical scatter in liquid breakdown.",
+        "b": "2 readings are insufficient for statistical confidence.",
+        "c": "Correct! IEC 60156 computes the arithmetic mean of 6 consecutive breakdown trials.",
+        "d": "20 readings would excessively carbonize the same oil sample."
       },
       "correctAnswer": "c",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "A 2.50 mm test yields a mean BDV of 19.5 kV with high scatter across trials. What does this indicate?",
+      "answers": {
+        "a": "New, ultra-dry filtered transformer oil",
+        "b": "Moisture or particulate contamination requiring filtration and degassing",
+        "c": "Excessively large sphere diameter",
+        "d": "Normal EHV-grade oil performance"
+      },
+      "explanations": {
+        "a": "Clean dry oil typically exceeds 50 kV at a 2.50 mm gap.",
+        "b": "Correct! BDV below 25 kV at 2.50 mm indicates severe moisture or suspended contamination and requires reconditioning.",
+        "c": "Larger sphere diameter improves field uniformity; it does not drop BDV to 19.5 kV.",
+        "d": "EHV transformers require clean oil with high BDV (> 50–60 kV)."
+      },
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "Increasing the sphere gap distance (d) from 1.5 mm to 3.0 mm for the same oil sample generally causes the Breakdown Voltage (kV) to:",
+      "answers": {
+        "a": "Increase (roughly proportional to gap distance)",
+        "b": "Drop to zero immediately",
+        "c": "Stay completely independent of gap distance",
+        "d": "Invert the AC frequency"
+      },
+      "explanations": {
+        "a": "Correct! Since V_bd is approximately E_bd * d (modulated by the d/D field factor), a wider gap requires a higher voltage to reach breakdown.",
+        "b": "Widening the gap increases withstand voltage, not drops it.",
+        "c": "Breakdown voltage depends directly on electrode spacing d.",
+        "d": "Gap spacing does not change power-frequency AC."
+      },
+      "correctAnswer": "a",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "Why must sphere gap spacing and oil selection remain locked while the HV supply is ramping?",
+      "answers": {
+        "a": "To save browser memory",
+        "b": "To maintain the high-voltage safety interlock and keep field geometry constant during measurement",
+        "c": "To keep the oscilloscope trace visible",
+        "d": "Because AC voltage cannot be stopped once started"
+      },
+      "explanations": {
+        "a": "Parameter locking is a safety and measurement requirement, not a memory optimization.",
+        "b": "Correct! Adjusting electrodes while energized violates HV safety interlocks and invalidates constant-gap BDV measurements.",
+        "c": "Oscilloscope rendering is unaffected.",
+        "d": "The HV supply can always be halted with STOP or EMERGENCY STOP."
+      },
+      "correctAnswer": "b",
       "difficulty": "beginner"
     }
   ]

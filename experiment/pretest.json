@@ -2,37 +2,88 @@
   "version": 2.0,
   "questions": [
     {
-      "question": "This is a Sample Question 1?",
+      "question": "What are the two primary functions of mineral oil inside a power transformer?",
       "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
+        "a": "Lubrication and magnetic flux generation",
+        "b": "Electrical insulation and thermal cooling",
+        "c": "Voltage step-up and harmonic filtering",
+        "d": "Mechanical clamping and earthing"
       },
       "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
+        "a": "Transformer oil does not lubricate bearings or generate magnetic flux.",
+        "b": "Correct! Mineral transformer oil provides dielectric insulation between live parts and dissipates heat from the core and windings.",
+        "c": "Windings and core perform voltage transformation, not the oil.",
+        "d": "Mechanical clamping and earthing are structural functions."
+      },
+      "correctAnswer": "b",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "According to IEC 60156, what is the standard electrode gap distance (d) used for transformer oil BDV testing?",
+      "answers": {
+        "a": "0.50 mm",
+        "b": "1.00 mm",
+        "c": "2.50 mm",
+        "d": "10.0 mm"
+      },
+      "explanations": {
+        "a": "0.50 mm is smaller than the IEC 60156 standard gap.",
+        "b": "1.00 mm is used in certain ASTM D1816 tests, not IEC 60156.",
+        "c": "Correct! IEC 60156 specifies a standard inter-electrode gap spacing of 2.50 mm.",
+        "d": "10.0 mm is far too wide for standard oil BDV test cells."
+      },
+      "correctAnswer": "c",
+      "difficulty": "beginner"
+    },
+    {
+      "question": "Why are polished spherical electrodes used in the oil test cell instead of sharp needle tips?",
+      "answers": {
+        "a": "To establish a quasi-uniform field and suppress premature corona",
+        "b": "To increase eddy current losses in the oil",
+        "c": "To boil moisture droplets faster",
+        "d": "To reduce the cell glass thickness"
+      },
+      "explanations": {
+        "a": "Correct! Smooth spherical electrodes prevent sharp-edge field concentration and corona, creating a quasi-uniform central field.",
+        "b": "Eddy currents occur in conductive cores, not insulating oil.",
+        "c": "Electrodes are not designed to boil moisture.",
+        "d": "Electrode shape does not reduce glass thickness."
       },
       "correctAnswer": "a",
       "difficulty": "beginner"
     },
     {
-      "question": "This is a Sample Question 2?",
+      "question": "Which impurity causes the most severe drop in transformer oil Breakdown Voltage?",
       "answers": {
-        "a": "answer1",
-        "b": "answer2",
-        "c": "answer3",
-        "d": "answer4"
+        "a": "Nitrogen gas blanket",
+        "b": "Dissolved and free moisture (water droplets) and cellulose fibers",
+        "c": "Clean borosilicate glass contact",
+        "d": "Low ambient room light"
       },
       "explanations": {
-        "a": "Explanation 1  <a href='www.google.com'>here</a>",
-        "b": "Explanation 2",
-        "c": "Explanation 2",
-        "d": "Explanation 2"
+        "a": "Dry nitrogen is inert and used as a protective blanket in some transformers.",
+        "b": "Correct! Water (high permittivity ~80 vs ~2.2 for oil) and fibers align along field lines and form conductive/vapor bridges, sharply lowering BDV.",
+        "c": "Borosilicate glass is an inert insulator used for the test vessel.",
+        "d": "Ambient lighting does not degrade oil dielectric strength."
       },
-      "correctAnswer": "c",
+      "correctAnswer": "b",
+      "difficulty": "intermediate"
+    },
+    {
+      "question": "Under IEC 60156, what is the standard AC voltage rise (ramp) rate applied during a BDV test?",
+      "answers": {
+        "a": "0.2 kV/s",
+        "b": "2.0 kV/s",
+        "c": "10.0 kV/s",
+        "d": "50.0 kV/s"
+      },
+      "explanations": {
+        "a": "0.2 kV/s is too slow compared to the IEC standard.",
+        "b": "Correct! IEC 60156 mandates a steady voltage ramp rate of 2.0 kV/s until breakdown occurs.",
+        "c": "10.0 kV/s exceeds standard ramp rates and causes overshoot.",
+        "d": "50.0 kV/s is way too fast for controlled breakdown measurement."
+      },
+      "correctAnswer": "b",
       "difficulty": "beginner"
     }
   ]

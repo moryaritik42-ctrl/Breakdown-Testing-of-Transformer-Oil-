@@ -5,130 +5,535 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>3D Virtual HV Lab — Transformer Oil Breakdown Testing (Sphere Gap)</title>
   <style>
-    :root{--bg0:#030814;--bg1:#061024;--card:rgba(13,30,62,.74);--bd:rgba(56,189,248,.28);--bdh:rgba(0,229,255,.65);--cyan:#00e5ff;--sky:#38bdf8;--amb:#f59e0b;--grn:#10b981;--red:#ef4444;--txt:#e2eefc;--dim:#8da6c8;--mut:#5a7499;--sans:"Segoe UI",system-ui,-apple-system,sans-serif;--mono:"Cascadia Code",Consolas,monospace}
+    :root{--bg0:#000000;--bg1:#0a0a0a;--card:rgba(18,18,18,.88);--bd:rgba(255,255,255,.22);--bdh:rgba(255,255,255,.78);--cyan:#ffffff;--sky:#d4d4d4;--amb:#f59e0b;--grn:#10b981;--red:#ef4444;--txt:#f5f5f5;--dim:#b3b3b3;--mut:#7a7a7a;--sans:"Segoe UI",system-ui,-apple-system,sans-serif;--mono:"Cascadia Code",Consolas,monospace}
     *{box-sizing:border-box;margin:0;padding:0}
-    html,body{height:100%;width:100%;background:radial-gradient(circle at 25% 15%,#0c1f45 0%,var(--bg1) 45%,var(--bg0) 100%);color:var(--txt);font-family:var(--sans);overflow:hidden;user-select:none}
-    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:rgba(5,13,30,.6)}::-webkit-scrollbar-thumb{background:rgba(56,189,248,.35);border-radius:3px}
-    .app-shell{display:flex;flex-direction:column;height:100vh;width:100vw}
-    .lab-header{height:56px;min-height:56px;background:linear-gradient(90deg,rgba(6,16,36,.96),rgba(11,27,58,.94),rgba(6,16,36,.96));border-bottom:1px solid var(--bd);box-shadow:0 4px 24px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;z-index:20}
+    html,body{height:100%;width:100%;background:radial-gradient(circle at 25% 15%,#1c1c1c 0%,var(--bg1) 48%,var(--bg0) 100%);color:var(--txt);font-family:var(--sans);overflow:hidden;user-select:none}
+    ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:rgba(10,10,10,.8)}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.32);border-radius:3px}
+    .app-shell{display:flex;flex-direction:column;height:100vh;width:100vw;overflow:hidden}
+    .lab-header{height:56px;min-height:56px;background:linear-gradient(90deg,#050505,#141414,#050505);border-bottom:1px solid var(--bd);box-shadow:0 4px 24px rgba(0,0,0,.65);display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 12px;gap:12px;z-index:40}
+    .header-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .nav-toggle-btn{width:36px;height:36px;border-radius:8px;background:#141414;border:1px solid var(--bd);color:#ffffff;display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:.2s}
+    .nav-toggle-btn:hover,.nav-toggle-btn.open{border-color:#ffffff;background:rgba(255,255,255,.14);box-shadow:0 0 14px rgba(255,255,255,.22)}
     .brand{display:flex;align-items:center;gap:11px;min-width:0}
-    .brand-icon{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,rgba(0,229,255,.2),rgba(37,99,235,.35));border:1px solid var(--bdh);box-shadow:0 0 14px rgba(0,229,255,.25);display:grid;place-items:center;flex-shrink:0}
+    .brand-icon{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid var(--bdh);box-shadow:0 0 12px rgba(255,255,255,.16);display:grid;place-items:center;flex-shrink:0}
     .brand-title{display:flex;flex-direction:column;min-width:0}
-    .brand-title h1{font-size:.95rem;font-weight:700;letter-spacing:.04em;color:#f0f8ff;text-shadow:0 0 12px rgba(0,229,255,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .brand-title span{font-size:.71rem;color:var(--sky);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand-title h1{font-size:.95rem;font-weight:700;letter-spacing:.04em;color:#ffffff;text-shadow:0 0 10px rgba(255,255,255,.22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brand-title span{font-size:.71rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .header-right{display:flex;align-items:center;gap:9px;flex-shrink:0}
-    .sim-badge{font-size:.68rem;font-weight:600;letter-spacing:.05em;padding:4px 10px;border-radius:99px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.38);color:var(--sky);cursor:help}
-    .status-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;font:700 .73rem var(--mono);letter-spacing:.06em;border:1px solid rgba(141,166,200,.3);background:rgba(15,29,58,.85);transition:.25s}
-    .status-dot{width:8px;height:8px;border-radius:50%;background:var(--sky);box-shadow:0 0 8px var(--sky)}
+    .sim-badge{font-size:.68rem;font-weight:600;letter-spacing:.05em;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.32);color:#e5e5e5;cursor:help}
+    .status-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;font:700 .73rem var(--mono);letter-spacing:.06em;border:1px solid rgba(255,255,255,.28);background:#121212;transition:.25s}
+    .status-dot{width:8px;height:8px;border-radius:50%;background:#ffffff;box-shadow:0 0 8px rgba(255,255,255,.7)}
     .status-pill.ready{border-color:rgba(16,185,129,.45);color:#a7f3d0}.status-pill.ready .status-dot{background:var(--grn);box-shadow:0 0 10px var(--grn)}
     .status-pill.energized{border-color:rgba(245,158,11,.7);background:rgba(69,39,5,.65);color:#fde68a;box-shadow:0 0 18px rgba(245,158,11,.3)}.status-pill.energized .status-dot{background:var(--amb);box-shadow:0 0 12px var(--amb);animation:pulse .7s infinite alternate}
-    .status-pill.breakdown{border-color:rgba(0,229,255,.85);background:rgba(6,56,78,.8);color:#cffafe;box-shadow:0 0 20px rgba(0,229,255,.4)}.status-pill.breakdown .status-dot{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+    .status-pill.breakdown{border-color:#ffffff;background:rgba(255,255,255,.16);color:#ffffff;box-shadow:0 0 18px rgba(255,255,255,.32)}.status-pill.breakdown .status-dot{background:#ffffff;box-shadow:0 0 12px #ffffff}
     .status-pill.estop{border-color:rgba(239,68,68,.9);background:rgba(82,12,19,.85);color:#fecaca;box-shadow:0 0 20px rgba(239,68,68,.45)}.status-pill.estop .status-dot{background:var(--red);box-shadow:0 0 12px var(--red);animation:pulse .45s infinite alternate}
     @keyframes pulse{from{transform:scale(.85);opacity:.7}to{transform:scale(1.3);opacity:1}}
-    .icon-btn{background:rgba(15,34,70,.8);border:1px solid var(--bd);color:var(--txt);padding:6px 10px;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.2s}
-    .icon-btn:hover,.icon-btn.active{border-color:var(--cyan);box-shadow:0 0 12px rgba(0,229,255,.25);color:var(--cyan)}
-    .workspace{flex:1;display:grid;grid-template-columns:1fr 400px;min-height:0;position:relative}
-    .viewport-wrap{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#0c1d3d 0%,#050c1b 70%,#02060f 100%)}
+    .icon-btn{background:#141414;border:1px solid var(--bd);color:var(--txt);padding:6px 10px;border-radius:8px;font-size:.75rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.2s}
+    .icon-btn:hover,.icon-btn.active{border-color:#ffffff;box-shadow:0 0 12px rgba(255,255,255,.22);color:#ffffff;background:rgba(255,255,255,.12)}
+
+    /* Left Navigation Tree / Sidebar */
+    .app-body{flex:1;display:flex;min-height:0;position:relative;overflow:hidden}
+    .exp-sidebar{width:232px;min-width:232px;background:linear-gradient(180deg,#0c0c0c,#030303);border-right:1px solid var(--bd);display:flex;flex-direction:column;z-index:35;transition:width .24s ease,min-width .24s ease,transform .24s ease,opacity .2s ease;overflow:hidden}
+    .app-body.nav-collapsed .exp-sidebar{width:0;min-width:0;border-right-color:transparent;opacity:0;pointer-events:none}
+    .sidebar-head{padding:14px 14px 10px;border-bottom:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
+    .sidebar-head span{font-size:.69rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#ffffff}
+    .sidebar-head small{font:.64rem var(--mono);color:var(--mut)}
+    .nav-tree{flex:1;overflow-y:auto;padding:10px 9px;display:flex;flex-direction:column;gap:4px;position:relative}
+    .nav-tree::before{content:"";position:absolute;left:22px;top:18px;bottom:18px;width:1px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.08));pointer-events:none}
+    .nav-item{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--dim);font-size:.82rem;font-weight:600;text-align:left;cursor:pointer;transition:.18s;white-space:nowrap}
+    .nav-item:hover{background:rgba(255,255,255,.08);color:#ffffff;border-color:rgba(255,255,255,.22)}
+    .nav-item.active{background:linear-gradient(90deg,rgba(255,255,255,.18),rgba(255,255,255,.07));border-color:var(--bdh);color:#ffffff;box-shadow:0 0 14px rgba(255,255,255,.12)}
+    .nav-dot{width:22px;height:22px;border-radius:6px;background:#141414;border:1px solid rgba(255,255,255,.35);color:#e5e5e5;font:700 .68rem var(--mono);display:grid;place-items:center;flex-shrink:0;z-index:1;transition:.18s}
+    .nav-item.active .nav-dot{background:#ffffff;border-color:#ffffff;color:#000000;box-shadow:0 0 10px rgba(255,255,255,.55)}
+    .nav-label{flex:1;overflow:hidden;text-overflow:ellipsis}
+    .nav-tag{font:.62rem var(--mono);padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.12);color:#ffffff;border:1px solid rgba(255,255,255,.3)}
+    .sidebar-foot{padding:11px 13px;border-top:1px solid rgba(255,255,255,.14);font-size:.69rem;color:var(--mut);line-height:1.4;white-space:nowrap}
+    .sidebar-foot b{color:#ffffff;display:block;margin-bottom:2px}
+    .sidebar-backdrop{display:none;position:fixed;inset:56px 0 0 0;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);z-index:32}
+
+    /* Main Stage & Sections */
+    .main-stage{flex:1;min-width:0;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}
+    .exp-section{display:none;flex:1;min-height:0;width:100%;height:100%}
+    .exp-section.active{display:flex;flex-direction:column}
+    .section-scroll{flex:1;overflow-y:auto;padding:24px 28px 34px;user-select:text}
+    .content-wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+    .sec-hero{background:linear-gradient(135deg,#181818,#0c0c0c);border:1px solid var(--bd);border-radius:14px;padding:20px 22px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+    .sec-kicker{font:700 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#d4d4d4;margin-bottom:4px}
+    .sec-hero h2{font-size:1.35rem;font-weight:800;color:#ffffff;letter-spacing:.01em}
+    .sec-hero p{font-size:.86rem;color:var(--dim);margin-top:4px;line-height:1.5;max-width:720px}
+    .sec-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .sec-card{background:var(--card);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:17px 19px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+    .sec-card h3{font-size:.94rem;font-weight:700;color:#ffffff;margin-bottom:9px;display:flex;align-items:center;gap:8px}
+    .sec-card p,.sec-card li{font-size:.86rem;line-height:1.65;color:#e0e0e0}
+    .sec-card ul,.sec-card ol{padding-left:20px;display:flex;flex-direction:column;gap:7px}
+    .info-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:6px}
+    .info-table th,.info-table td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.15);text-align:left}
+    .info-table th{color:#ffffff;font-weight:700;background:#141414}
+    .info-table td{color:#e5e5e5}
+    .pill-btn{padding:9px 15px;border-radius:9px;border:1px solid #ffffff;background:#ffffff;color:#000000;font-size:.8rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.18s}
+    .pill-btn:hover{box-shadow:0 0 18px rgba(255,255,255,.35);transform:translateY(-1px)}
+    .pill-btn.secondary{background:#161616;border-color:rgba(255,255,255,.35);color:#ffffff}
+    .sec-footer-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:6px;flex-wrap:wrap}
+
+    /* Quiz (Pretest & Posttest) */
+    .quiz-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    .score-badge{font:700 .84rem var(--mono);padding:6px 13px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.45);color:#ffffff}
+    .quiz-card{background:var(--card);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+    .quiz-q{font-size:.92rem;font-weight:700;color:#ffffff;line-height:1.45}
+    .quiz-opts{display:grid;grid-template-columns:1fr;gap:7px}
+    .quiz-opt{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:#0c0c0c;color:#e5e5e5;font-size:.84rem;cursor:pointer;transition:.16s}
+    .quiz-opt:hover{border-color:rgba(255,255,255,.6);background:#1b1b1b}
+    .quiz-opt input{margin-top:3px;accent-color:#ffffff;cursor:pointer}
+    .quiz-opt.correct{border-color:rgba(16,185,129,.75);background:rgba(6,78,59,.45);color:#d1fae5}
+    .quiz-opt.wrong{border-color:rgba(239,68,68,.75);background:rgba(127,29,29,.45);color:#fee2e2}
+    .quiz-exp{display:none;font-size:.8rem;line-height:1.5;padding:9px 12px;border-radius:8px;background:#090909;border-left:3px solid #ffffff;color:#e5e5e5}
+    .quiz-exp.show{display:block}
+    .quiz-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+    /* Checklist & Feedback */
+    .chk-list{display:flex;flex-direction:column;gap:8px}
+    .chk-item{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:8px;background:#0c0c0c;border:1px solid rgba(255,255,255,.18);font-size:.84rem;color:#e5e5e5;cursor:pointer}
+    .chk-item input{margin-top:3px;accent-color:#ffffff}
+    .fb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .fb-field{display:flex;flex-direction:column;gap:6px}
+    .fb-field label{font-size:.76rem;font-weight:700;color:#d4d4d4;text-transform:uppercase;letter-spacing:.05em}
+    .fb-input,.fb-textarea{width:100%;background:#0a0a0a;border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:9px 11px;color:#ffffff;font:inherit;font-size:.85rem;outline:none}
+    .fb-input:focus,.fb-textarea:focus{border-color:#ffffff;box-shadow:0 0 0 2px rgba(255,255,255,.16)}
+    .fb-textarea{min-height:105px;resize:vertical}
+    .star-row{display:flex;gap:6px;align-items:center}
+    .star-btn{background:#121212;border:1px solid rgba(255,255,255,.28);color:var(--dim);border-radius:7px;padding:5px 10px;font-size:.92rem;cursor:pointer;transition:.16s}
+    .star-btn.active{background:#ffffff;border-color:#ffffff;color:#000000}
+    .fb-toast{display:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.55);border-radius:11px;padding:14px 16px;color:#ffffff;font-size:.85rem;line-height:1.5}
+    .fb-toast.show{display:block}
+    .ref-item{display:flex;flex-direction:column;gap:3px;padding:11px 13px;border-radius:9px;background:#0c0c0c;border:1px solid rgba(255,255,255,.18)}
+    .ref-item strong{color:#ffffff;font-size:.87rem}.ref-item span{color:var(--dim);font-size:.8rem;line-height:1.45}
+    .ref-badge{display:inline-block;width:fit-content;font:.65rem var(--mono);color:#000000;background:#ffffff;border:1px solid #ffffff;padding:2px 7px;border-radius:99px;margin-bottom:3px;font-weight:700}
+
+    .workspace{flex:1;display:grid;grid-template-columns:1fr 400px;min-height:0;height:100%;position:relative}
+    .viewport-wrap{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#1a1a1a 0%,#080808 70%,#000000 100%)}
     #three-canvas{display:block;width:100%;height:100%;outline:none;cursor:grab}#three-canvas:active{cursor:grabbing}
     .hud-top-left{position:absolute;top:14px;left:14px;z-index:10;max-width:295px}
-    .meter-card{background:rgba(6,15,34,.82);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.55),inset 0 0 16px rgba(0,229,255,.06)}
+    .meter-card{background:rgba(10,10,10,.86);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.65),inset 0 0 16px rgba(255,255,255,.04)}
     .meter-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-    .meter-label{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sky)}.meter-sub{font:.65rem var(--mono);color:var(--dim)}
+    .meter-label{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#d4d4d4}.meter-sub{font:.65rem var(--mono);color:var(--dim)}
     .kv-readout{display:flex;align-items:baseline;gap:8px;font-family:var(--mono)}
-    .kv-value{font-size:2.15rem;font-weight:800;line-height:1;color:var(--cyan);text-shadow:0 0 16px rgba(0,229,255,.55)}
+    .kv-value{font-size:2.15rem;font-weight:800;line-height:1;color:#ffffff;text-shadow:0 0 14px rgba(255,255,255,.4)}
     .kv-value.hv-high{color:#fbbf24;text-shadow:0 0 18px rgba(251,191,36,.65)}.kv-value.estop-txt{color:#f87171;text-shadow:0 0 16px rgba(239,68,68,.65)}
     .kv-unit{font-size:.88rem;font-weight:700;color:var(--dim)}
-    .kv-bar-track{height:6px;width:100%;background:rgba(255,255,255,.08);border-radius:99px;margin-top:8px;overflow:hidden}
-    .kv-bar-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#00e5ff,#38bdf8,#f59e0b,#ef4444);box-shadow:0 0 10px rgba(0,229,255,.6);transition:width .08s linear}
-    .sub-readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(56,189,248,.16)}
+    .kv-bar-track{height:6px;width:100%;background:rgba(255,255,255,.12);border-radius:99px;margin-top:8px;overflow:hidden}
+    .kv-bar-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ffffff,#d4d4d4,#f59e0b,#ef4444);box-shadow:0 0 10px rgba(255,255,255,.45);transition:width .08s linear}
+    .sub-readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
     .mini-stat span{display:block;font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
-    .mini-stat strong{font:700 .94rem var(--mono);color:#e0f2fe}.mini-stat strong.highlight-bdv{color:#34d399;text-shadow:0 0 10px rgba(16,185,129,.45)}
-    .scope-wrap{margin-top:8px;background:rgba(2,8,20,.85);border:1px solid rgba(56,189,248,.22);border-radius:8px;padding:5px 8px}
+    .mini-stat strong{font:700 .94rem var(--mono);color:#ffffff}.mini-stat strong.highlight-bdv{color:#ffffff;text-shadow:0 0 10px rgba(255,255,255,.35)}
+    .scope-wrap{margin-top:8px;background:#050505;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:5px 8px}
     .scope-title{display:flex;justify-content:space-between;font:.61rem var(--mono);color:var(--dim);margin-bottom:3px}
     #scope-canvas{width:100%;height:44px;display:block}
     .hud-top-right{position:absolute;top:14px;right:14px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:340px;pointer-events:none;z-index:10}
-    .telemetry-chip{background:rgba(6,15,34,.78);backdrop-filter:blur(8px);border:1px solid rgba(56,189,248,.25);border-radius:8px;padding:5px 9px;font:.69rem var(--mono);color:var(--dim)}.telemetry-chip b{color:var(--cyan)}
+    .telemetry-chip{background:rgba(10,10,10,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.24);border-radius:8px;padding:5px 9px;font:.69rem var(--mono);color:var(--dim)}.telemetry-chip b{color:#ffffff}
     .hud-bottom-left{position:absolute;bottom:14px;left:14px;display:flex;flex-direction:column;gap:6px;z-index:10}
-    .cam-bar{display:flex;flex-wrap:wrap;gap:5px;background:rgba(6,15,34,.82);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:10px;padding:5px}
-    .cam-btn{background:rgba(15,35,74,.75);border:1px solid rgba(56,189,248,.24);color:var(--dim);font-size:.7rem;font-weight:600;padding:5px 9px;border-radius:6px;cursor:pointer;transition:.18s}
-    .cam-btn:hover,.cam-btn.active{background:rgba(0,229,255,.18);border-color:var(--cyan);color:#fff;box-shadow:0 0 10px rgba(0,229,255,.25)}
-    .controls-hint{font-size:.67rem;color:var(--mut);background:rgba(4,10,24,.72);padding:4px 9px;border-radius:6px;width:fit-content}
-    .bdv-banner{position:absolute;bottom:16px;right:16px;background:linear-gradient(135deg,rgba(6,44,68,.94),rgba(10,28,60,.94));border:1px solid var(--cyan);box-shadow:0 0 28px rgba(0,229,255,.4);border-radius:12px;padding:11px 15px;z-index:12;opacity:0;transform:translateY(12px);pointer-events:none;transition:.3s}
-    .bdv-banner.visible{opacity:1;transform:translateY(0)}.bdv-banner h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin-bottom:4px}.bdv-banner p{font:.8rem var(--mono);color:#f0f9ff}
-    .side-panel{background:linear-gradient(180deg,rgba(8,19,41,.97),rgba(5,13,29,.98));border-left:1px solid var(--bd);box-shadow:-8px 0 30px rgba(0,0,0,.45);display:flex;flex-direction:column;min-height:0;z-index:15}
-    .panel-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--bd);background:rgba(4,10,24,.65);padding:6px;gap:5px}
+    .cam-bar{display:flex;flex-wrap:wrap;gap:5px;background:rgba(10,10,10,.86);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:10px;padding:5px}
+    .cam-btn{background:#161616;border:1px solid rgba(255,255,255,.24);color:var(--dim);font-size:.7rem;font-weight:600;padding:5px 9px;border-radius:6px;cursor:pointer;transition:.18s}
+    .cam-btn:hover,.cam-btn.active{background:#ffffff;border-color:#ffffff;color:#000000;box-shadow:0 0 10px rgba(255,255,255,.28)}
+    .controls-hint{font-size:.67rem;color:var(--mut);background:rgba(8,8,8,.78);padding:4px 9px;border-radius:6px;width:fit-content}
+    .bdv-banner{position:absolute;bottom:16px;right:16px;background:linear-gradient(135deg,#171717,#0a0a0a);border:1px solid #ffffff;box-shadow:0 0 28px rgba(255,255,255,.28);border-radius:12px;padding:11px 15px;z-index:12;opacity:0;transform:translateY(12px);pointer-events:none;transition:.3s}
+    .bdv-banner.visible{opacity:1;transform:translateY(0)}.bdv-banner h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:#ffffff;margin-bottom:4px}.bdv-banner p{font:.8rem var(--mono);color:#e5e5e5}
+    .side-panel{background:linear-gradient(180deg,#0e0e0e,#050505);border-left:1px solid var(--bd);box-shadow:-8px 0 30px rgba(0,0,0,.55);display:flex;flex-direction:column;min-height:0;z-index:15}
+    .panel-tabs{display:grid;grid-template-columns:repeat(2,1fr);border-bottom:1px solid var(--bd);background:#080808;padding:6px;gap:5px}
     .tab-btn{padding:8px 6px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--dim);font-size:.75rem;font-weight:700;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:5px}
-    .tab-btn:hover{color:#fff;background:rgba(56,189,248,.08)}.tab-btn.active{background:linear-gradient(180deg,rgba(0,229,255,.18),rgba(37,99,235,.22));border-color:var(--bdh);color:#fff;box-shadow:0 0 14px rgba(0,229,255,.18)}
-    .tab-badge{background:rgba(0,229,255,.22);color:var(--cyan);font:.65rem var(--mono);padding:1px 6px;border-radius:99px}
+    .tab-btn:hover{color:#fff;background:rgba(255,255,255,.08)}.tab-btn.active{background:rgba(255,255,255,.16);border-color:var(--bdh);color:#fff;box-shadow:0 0 12px rgba(255,255,255,.14)}
+    .tab-badge{background:#ffffff;color:#000000;font:.65rem var(--mono);font-weight:700;padding:1px 6px;border-radius:99px}
     .panel-body{flex:1;overflow-y:auto;padding:13px;display:none;flex-direction:column;gap:12px;user-select:text}.panel-body.active{display:flex}
-    .card{background:var(--card);border:1px solid rgba(56,189,248,.2);border-radius:11px;padding:12px}
-    .card-title{font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sky);margin-bottom:9px;display:flex;align-items:center;justify-content:space-between}
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.2);border-radius:11px;padding:12px}
+    .card-title{font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#e5e5e5;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between}
     .ctrl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
     .btn-lab{border:1px solid transparent;border-radius:9px;padding:10px 8px;font-size:.76rem;font-weight:700;letter-spacing:.04em;cursor:pointer;transition:.2s;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff}
     .btn-lab:disabled{opacity:.42;cursor:not-allowed;box-shadow:none!important;transform:none!important}
-    .btn-start{background:linear-gradient(180deg,rgba(16,185,129,.35),rgba(5,150,105,.48));border-color:rgba(52,211,153,.65);box-shadow:0 0 16px rgba(16,185,129,.22)}.btn-start:hover:not(:disabled){box-shadow:0 0 22px rgba(16,185,129,.5);transform:translateY(-1px)}
-    .btn-stop{background:linear-gradient(180deg,rgba(245,158,11,.32),rgba(180,83,9,.45));border-color:rgba(251,191,36,.6)}.btn-stop:hover:not(:disabled){box-shadow:0 0 20px rgba(245,158,11,.45);transform:translateY(-1px)}
-    .btn-reset{background:linear-gradient(180deg,rgba(56,189,248,.25),rgba(37,99,235,.38));border-color:rgba(56,189,248,.55)}.btn-reset:hover:not(:disabled){box-shadow:0 0 18px rgba(56,189,248,.4);transform:translateY(-1px)}
+    .btn-start{background:#ffffff;border-color:#ffffff;color:#000000;box-shadow:0 0 14px rgba(255,255,255,.2)}.btn-start:hover:not(:disabled){box-shadow:0 0 22px rgba(255,255,255,.45);transform:translateY(-1px)}
+    .btn-stop{background:#222222;border-color:rgba(255,255,255,.45);color:#ffffff}.btn-stop:hover:not(:disabled){box-shadow:0 0 16px rgba(255,255,255,.3);transform:translateY(-1px)}
+    .btn-reset{background:#121212;border-color:rgba(255,255,255,.35);color:#e5e5e5}.btn-reset:hover:not(:disabled){box-shadow:0 0 16px rgba(255,255,255,.28);transform:translateY(-1px)}
     .btn-estop{width:100%;padding:11px 14px;border-radius:10px;border:2px solid #f87171;background:linear-gradient(180deg,#dc2626 0%,#991b1b 100%);color:#fff;font-size:.84rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 22px rgba(239,68,68,.45);display:flex;align-items:center;justify-content:center;gap:8px;transition:.18s}
     .btn-estop:hover{background:linear-gradient(180deg,#ef4444 0%,#b91c1c 100%);box-shadow:0 0 28px rgba(239,68,68,.72)}
     .btn-estop.latched{background:repeating-linear-gradient(-45deg,#7f1d1d,#7f1d1d 10px,#991b1b 10px,#991b1b 20px);border-color:#fca5a5;animation:ep 1s infinite alternate}
     @keyframes ep{from{box-shadow:0 0 12px rgba(239,68,68,.5)}to{box-shadow:0 0 28px rgba(239,68,68,.95)}}
     .param-group{margin-bottom:11px}.param-group:last-child{margin-bottom:0}
     .param-label{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;margin-bottom:5px;font-weight:600}
-    .param-val{font:700 .74rem var(--mono);color:var(--cyan);background:rgba(0,229,255,.1);padding:2px 7px;border-radius:5px;border:1px solid rgba(0,229,255,.25)}
-    input[type="range"]{-webkit-appearance:none;width:100%;height:6px;border-radius:99px;background:rgba(15,36,75,.95);border:1px solid rgba(56,189,248,.3);outline:none;cursor:pointer}
-    input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--cyan);border:2px solid #061229;box-shadow:0 0 10px rgba(0,229,255,.8);cursor:pointer}
+    .param-val{font:700 .74rem var(--mono);color:#ffffff;background:rgba(255,255,255,.12);padding:2px 7px;border-radius:5px;border:1px solid rgba(255,255,255,.28)}
+    input[type="range"]{-webkit-appearance:none;width:100%;height:6px;border-radius:99px;background:#1a1a1a;border:1px solid rgba(255,255,255,.28);outline:none;cursor:pointer}
+    input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#ffffff;border:2px solid #000000;box-shadow:0 0 10px rgba(255,255,255,.7);cursor:pointer}
     input[type="range"]:disabled{opacity:.45;cursor:not-allowed}
     .range-ticks{display:flex;justify-content:space-between;font:.64rem var(--mono);color:var(--mut);margin-top:3px}
-    select.lab-select{width:100%;background:rgba(7,18,40,.95);border:1px solid rgba(56,189,248,.35);color:var(--txt);padding:8px 10px;border-radius:8px;font-size:.77rem;outline:none;cursor:pointer}
+    select.lab-select{width:100%;background:#0c0c0c;border:1px solid rgba(255,255,255,.32);color:var(--txt);padding:8px 10px;border-radius:8px;font-size:.77rem;outline:none;cursor:pointer}
     select.lab-select:disabled{opacity:.5;cursor:not-allowed}
     .seg-control{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-    .seg-btn{background:rgba(8,20,44,.85);border:1px solid rgba(56,189,248,.25);color:var(--dim);padding:6px 4px;border-radius:7px;font:600 .73rem var(--mono);cursor:pointer;transition:.18s}
-    .seg-btn.active{background:rgba(0,229,255,.18);border-color:var(--cyan);color:#fff;box-shadow:0 0 10px rgba(0,229,255,.2)}.seg-btn:disabled{opacity:.45;cursor:not-allowed}
+    .seg-btn{background:#121212;border:1px solid rgba(255,255,255,.24);color:var(--dim);padding:6px 4px;border-radius:7px;font:600 .73rem var(--mono);cursor:pointer;transition:.18s}
+    .seg-btn.active{background:#ffffff;border-color:#ffffff;color:#000000;box-shadow:0 0 10px rgba(255,255,255,.25)}.seg-btn:disabled{opacity:.45;cursor:not-allowed}
     .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;font-size:.75rem;color:var(--dim)}
     .switch{position:relative;width:38px;height:20px;display:inline-block}.switch input{opacity:0;width:0;height:0}
-    .slider-sw{position:absolute;inset:0;background:rgba(255,255,255,.12);border:1px solid rgba(56,189,248,.3);border-radius:99px;cursor:pointer;transition:.2s}
-    .slider-sw::before{content:"";position:absolute;width:14px;height:14px;left:2px;top:2px;background:#cbd5e1;border-radius:50%;transition:.2s}
-    .switch input:checked+.slider-sw{background:rgba(0,229,255,.3);border-color:var(--cyan)}.switch input:checked+.slider-sw::before{transform:translateX(18px);background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+    .slider-sw{position:absolute;inset:0;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:99px;cursor:pointer;transition:.2s}
+    .slider-sw::before{content:"";position:absolute;width:14px;height:14px;left:2px;top:2px;background:#a3a3a3;border-radius:50%;transition:.2s}
+    .switch input:checked+.slider-sw{background:rgba(255,255,255,.32);border-color:#ffffff}.switch input:checked+.slider-sw::before{transform:translateX(18px);background:#ffffff;box-shadow:0 0 8px #ffffff}
     .iec-dots{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:6px}
-    .iec-dot{height:7px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(56,189,248,.2)}.iec-dot.filled{background:var(--grn);border-color:#6ee7b7;box-shadow:0 0 8px rgba(16,185,129,.5)}
+    .iec-dot{height:7px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}.iec-dot.filled{background:#ffffff;border-color:#ffffff;box-shadow:0 0 8px rgba(255,255,255,.5)}
     .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-    .stat-box{background:rgba(6,15,34,.75);border:1px solid rgba(56,189,248,.2);border-radius:8px;padding:8px 10px}
-    .stat-box span{display:block;font-size:.65rem;color:var(--mut);text-transform:uppercase}.stat-box strong{font:700 1rem var(--mono);color:var(--cyan)}
+    .stat-box{background:#0b0b0b;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:8px 10px}
+    .stat-box span{display:block;font-size:.65rem;color:var(--mut);text-transform:uppercase}.stat-box strong{font:700 1rem var(--mono);color:#ffffff}
     .table-actions{display:flex;gap:8px}
-    .btn-csv{flex:1;padding:9px 10px;border-radius:8px;border:1px solid rgba(0,229,255,.55);background:linear-gradient(180deg,rgba(0,229,255,.22),rgba(37,99,235,.35));color:#fff;font-size:.75rem;font-weight:700;cursor:pointer}.btn-csv:hover:not(:disabled){box-shadow:0 0 16px rgba(0,229,255,.38)}
+    .btn-csv{flex:1;padding:9px 10px;border-radius:8px;border:1px solid #ffffff;background:#ffffff;color:#000000;font-size:.75rem;font-weight:700;cursor:pointer}.btn-csv:hover:not(:disabled){box-shadow:0 0 16px rgba(255,255,255,.38)}
     .btn-csv:disabled,.btn-clear:disabled{opacity:.4;cursor:not-allowed}
-    .btn-clear{padding:9px 12px;border-radius:8px;border:1px solid rgba(239,68,68,.4);background:rgba(127,29,29,.32);color:#fca5a5;font-size:.75rem;font-weight:700;cursor:pointer}
-    .table-scroll{overflow:auto;max-height:360px;border:1px solid rgba(56,189,248,.2);border-radius:9px;background:rgba(4,10,24,.72)}
+    .btn-clear{padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.32);background:#171717;color:#e5e5e5;font-size:.75rem;font-weight:700;cursor:pointer}
+    .table-scroll{overflow:auto;max-height:360px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:#070707}
     table.obs-table{width:100%;border-collapse:collapse;font-size:.71rem;text-align:left}
-    .obs-table th{position:sticky;top:0;background:#0b1b3a;color:var(--sky);font-weight:700;padding:8px 6px;border-bottom:1px solid rgba(56,189,248,.3);white-space:nowrap}
-    .obs-table td{padding:7px 6px;border-bottom:1px solid rgba(56,189,248,.1);font-family:var(--mono);white-space:nowrap}.obs-table tr:hover td{background:rgba(56,189,248,.08)}
+    .obs-table th{position:sticky;top:0;background:#161616;color:#ffffff;font-weight:700;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.28);white-space:nowrap}
+    .obs-table td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.1);font-family:var(--mono);white-space:nowrap}.obs-table tr:hover td{background:rgba(255,255,255,.07)}
     .obs-empty{padding:24px 12px;text-align:center;color:var(--mut);font-size:.75rem;line-height:1.5}
-    .manual-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(4,10,24,.7);padding:4px;border-radius:8px;border:1px solid rgba(56,189,248,.2)}
-    .manual-pill{padding:6px 4px;border:none;border-radius:6px;background:transparent;color:var(--dim);font-size:.69rem;font-weight:700;cursor:pointer}.manual-pill.active{background:rgba(0,229,255,.18);color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(0,229,255,.4)}
-    .manual-section{display:none;flex-direction:column;gap:10px;font-size:.79rem;line-height:1.56;color:#cbdcf2}.manual-section.active{display:flex}
-    .manual-section h3{font-size:.83rem;color:var(--cyan);margin-bottom:4px}.manual-section ol,.manual-section ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
-    .formula-box{background:rgba(3,10,24,.85);border:1px solid rgba(0,229,255,.3);border-radius:8px;padding:9px 12px;font: .76rem var(--mono);color:#bae6fd;text-align:center}
-    .disclaimer-box{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.38);border-radius:8px;padding:9px 11px;font-size:.73rem;color:#fde68a;line-height:1.45}
-    #webgl-fallback{position:absolute;inset:0;display:none;place-items:center;background:rgba(3,8,20,.92);padding:24px;text-align:center;z-index:30}
-    @media(max-width:1020px){body{overflow-y:auto}.app-shell{height:auto;min-height:100vh}.workspace{grid-template-columns:1fr;grid-template-rows:58vh auto}.side-panel{border-left:none;border-top:1px solid var(--bd)}}
-    @media(max-width:600px){.lab-header{padding:8px 10px;height:auto;flex-wrap:wrap}.sim-badge,.hud-top-right{display:none}.kv-value{font-size:1.65rem}.meter-card{padding:9px 11px;max-width:225px}}
+    .manual-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#0a0a0a;padding:4px;border-radius:8px;border:1px solid rgba(255,255,255,.2)}
+    .manual-pill{padding:6px 4px;border:none;border-radius:6px;background:transparent;color:var(--dim);font-size:.69rem;font-weight:700;cursor:pointer}.manual-pill.active{background:rgba(255,255,255,.18);color:#ffffff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+    .manual-section{display:none;flex-direction:column;gap:10px;font-size:.79rem;line-height:1.56;color:#e5e5e5}.manual-section.active{display:flex}
+    .manual-section h3{font-size:.83rem;color:#ffffff;margin-bottom:4px}.manual-section ol,.manual-section ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+    .formula-box{background:#090909;border:1px solid rgba(255,255,255,.32);border-radius:8px;padding:9px 12px;font:.76rem var(--mono);color:#ffffff;text-align:center}
+    .disclaimer-box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.28);border-radius:8px;padding:9px 11px;font-size:.73rem;color:#e5e5e5;line-height:1.45}
+    #webgl-fallback{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.92);padding:24px;text-align:center;z-index:30}
+    /* Theme Selector (Dark / Light) */
+    .theme-switch{display:inline-flex;align-items:center;padding:3px;border-radius:9px;background:#121212;border:1px solid var(--bd);gap:2px}
+    .theme-opt{border:none;background:transparent;color:var(--dim);font-size:.71rem;font-weight:700;padding:4px 9px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:.18s}
+    .theme-opt:hover{color:#ffffff}
+    .theme-opt.active{background:#ffffff;color:#000000;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+
+    body.theme-light{--bg0:#e2e8f0;--bg1:#f1f5f9;--card:rgba(255,255,255,.94);--bd:rgba(0,0,0,.15);--bdh:rgba(0,0,0,.65);--cyan:#111111;--sky:#27272a;--txt:#111111;--dim:#52525b;--mut:#71717a;background:radial-gradient(circle at 25% 15%,#ffffff 0%,var(--bg1) 50%,var(--bg0) 100%);color:var(--txt)}
+    body.theme-light ::-webkit-scrollbar-track{background:#e5e7eb}
+    body.theme-light ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.28)}
+    body.theme-light .lab-header{background:linear-gradient(90deg,#ffffff,#f4f4f5,#ffffff);border-bottom:1px solid rgba(0,0,0,.14);box-shadow:0 4px 18px rgba(0,0,0,.08)}
+    body.theme-light .nav-toggle-btn{background:#f4f4f5;border-color:rgba(0,0,0,.18);color:#111111}
+    body.theme-light .nav-toggle-btn:hover,body.theme-light .nav-toggle-btn.open{background:#111111;border-color:#111111;color:#ffffff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+    body.theme-light .brand-icon{background:#111111;border-color:#111111;box-shadow:none}
+    body.theme-light .brand-title h1{color:#111111;text-shadow:none}
+    body.theme-light .brand-title span{color:#52525b}
+    body.theme-light .sim-badge{background:#f4f4f5;border-color:rgba(0,0,0,.2);color:#27272a}
+    body.theme-light .theme-switch{background:#e4e4e7;border-color:rgba(0,0,0,.18)}
+    body.theme-light .theme-opt{color:#52525b}
+    body.theme-light .theme-opt:hover{color:#111111}
+    body.theme-light .theme-opt.active{background:#111111;color:#ffffff}
+    body.theme-light .icon-btn{background:#f4f4f5;border-color:rgba(0,0,0,.18);color:#111111}
+    body.theme-light .icon-btn:hover,body.theme-light .icon-btn.active{background:#111111;border-color:#111111;color:#ffffff;box-shadow:none}
+    body.theme-light .status-pill{background:#f4f4f5;border-color:rgba(0,0,0,.2);color:#111111}
+    body.theme-light .status-pill.ready{background:#ecfdf5;border-color:rgba(16,185,129,.45);color:#065f46}
+    body.theme-light .status-pill.energized{background:#fef3c7;border-color:rgba(217,119,6,.55);color:#92400e;box-shadow:0 0 12px rgba(245,158,11,.22)}
+    body.theme-light .status-pill.breakdown{background:#111111;border-color:#111111;color:#ffffff}
+    body.theme-light .status-pill.estop{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+    body.theme-light .exp-sidebar{background:linear-gradient(180deg,#ffffff,#f4f4f5);border-right:1px solid rgba(0,0,0,.14)}
+    body.theme-light .sidebar-head,body.theme-light .sidebar-foot{border-color:rgba(0,0,0,.12)}
+    body.theme-light .sidebar-head span,body.theme-light .sidebar-foot b{color:#111111}
+    body.theme-light .nav-tree::before{background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,.05))}
+    body.theme-light .nav-item{color:#52525b}
+    body.theme-light .nav-item:hover{background:rgba(0,0,0,.06);color:#000000;border-color:rgba(0,0,0,.14)}
+    body.theme-light .nav-item.active{background:rgba(0,0,0,.09);border-color:#111111;color:#000000;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+    body.theme-light .nav-dot{background:#ffffff;border-color:rgba(0,0,0,.25);color:#111111}
+    body.theme-light .nav-item.active .nav-dot{background:#111111;border-color:#111111;color:#ffffff;box-shadow:none}
+    body.theme-light .nav-tag{background:rgba(0,0,0,.08);color:#111111;border-color:rgba(0,0,0,.22)}
+    body.theme-light .sidebar-backdrop{background:rgba(15,23,42,.38)}
+    body.theme-light .sec-hero{background:linear-gradient(135deg,#ffffff,#f4f4f5);border-color:rgba(0,0,0,.15);box-shadow:0 8px 24px rgba(0,0,0,.07)}
+    body.theme-light .sec-kicker{color:#52525b}
+    body.theme-light .sec-hero h2,body.theme-light .sec-card h3,body.theme-light .quiz-q{color:#111111}
+    body.theme-light .sec-card,body.theme-light .quiz-card,body.theme-light .card{background:rgba(255,255,255,.95);border-color:rgba(0,0,0,.14);box-shadow:0 6px 18px rgba(0,0,0,.06)}
+    body.theme-light .sec-card p,body.theme-light .sec-card li{color:#27272a}
+    body.theme-light .info-table th{background:#f4f4f5;color:#111111}
+    body.theme-light .info-table td{color:#27272a;border-color:rgba(0,0,0,.1)}
+    body.theme-light .pill-btn{background:#111111;border-color:#111111;color:#ffffff}
+    body.theme-light .pill-btn:hover{box-shadow:0 4px 14px rgba(0,0,0,.22)}
+    body.theme-light .pill-btn.secondary{background:#f4f4f5;border-color:rgba(0,0,0,.26);color:#111111}
+    body.theme-light .score-badge{background:#f4f4f5;border-color:rgba(0,0,0,.25);color:#111111}
+    body.theme-light .quiz-opt{background:#f8fafc;border-color:rgba(0,0,0,.16);color:#18181b}
+    body.theme-light .quiz-opt:hover{background:#e4e4e7;border-color:rgba(0,0,0,.4)}
+    body.theme-light .quiz-opt input{accent-color:#111111}
+    body.theme-light .quiz-opt.correct{background:#dcfce7;border-color:#16a34a;color:#14532d}
+    body.theme-light .quiz-opt.wrong{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+    body.theme-light .quiz-exp{background:#f4f4f5;border-left-color:#111111;color:#27272a}
+    body.theme-light .chk-item{background:#f8fafc;border-color:rgba(0,0,0,.16);color:#18181b}
+    body.theme-light .chk-item input{accent-color:#111111}
+    body.theme-light .fb-field label{color:#3f3f46}
+    body.theme-light .fb-input,body.theme-light .fb-textarea,body.theme-light select.lab-select{background:#ffffff;border-color:rgba(0,0,0,.24);color:#111111}
+    body.theme-light .fb-input:focus,body.theme-light .fb-textarea:focus{border-color:#111111;box-shadow:0 0 0 2px rgba(0,0,0,.1)}
+    body.theme-light .star-btn{background:#f4f4f5;border-color:rgba(0,0,0,.22);color:#52525b}
+    body.theme-light .star-btn.active{background:#111111;border-color:#111111;color:#ffffff}
+    body.theme-light .fb-toast{background:#ecfdf5;border-color:#10b981;color:#065f46}
+    body.theme-light .ref-item{background:#f8fafc;border-color:rgba(0,0,0,.14)}
+    body.theme-light .ref-item strong{color:#111111}
+    body.theme-light .ref-badge{background:#111111;border-color:#111111;color:#ffffff}
+    body.theme-light .viewport-wrap{background:radial-gradient(circle at 50% 45%,#ffffff 0%,#eef2f6 70%,#dbe3ec 100%)}
+    body.theme-light .meter-card,body.theme-light .cam-bar,body.theme-light .telemetry-chip{background:rgba(255,255,255,.88);border-color:rgba(0,0,0,.16);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+    body.theme-light .meter-label{color:#3f3f46}
+    body.theme-light .kv-value{color:#111111;text-shadow:none}
+    body.theme-light .kv-value.hv-high{color:#b45309;text-shadow:none}
+    body.theme-light .kv-value.estop-txt{color:#dc2626;text-shadow:none}
+    body.theme-light .kv-bar-track{background:rgba(0,0,0,.1)}
+    body.theme-light .kv-bar-fill{background:linear-gradient(90deg,#111111,#52525b,#f59e0b,#ef4444);box-shadow:none}
+    body.theme-light .sub-readouts{border-top-color:rgba(0,0,0,.12)}
+    body.theme-light .mini-stat strong,body.theme-light .mini-stat strong.highlight-bdv{color:#111111;text-shadow:none}
+    body.theme-light .scope-wrap{background:#f8fafc;border-color:rgba(0,0,0,.18)}
+    body.theme-light .telemetry-chip b{color:#111111}
+    body.theme-light .cam-btn{background:#f4f4f5;border-color:rgba(0,0,0,.18);color:#3f3f46}
+    body.theme-light .cam-btn:hover,body.theme-light .cam-btn.active{background:#111111;border-color:#111111;color:#ffffff;box-shadow:none}
+    body.theme-light .controls-hint{background:rgba(255,255,255,.85);color:#52525b;border:1px solid rgba(0,0,0,.12)}
+    body.theme-light .bdv-banner{background:#ffffff;border-color:#111111;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+    body.theme-light .bdv-banner h4{color:#111111}
+    body.theme-light .bdv-banner p{color:#27272a}
+    body.theme-light .side-panel{background:linear-gradient(180deg,#fafafa,#f1f5f9);border-left:1px solid rgba(0,0,0,.14);box-shadow:-6px 0 22px rgba(0,0,0,.08)}
+    body.theme-light .panel-tabs{background:#e4e4e7;border-bottom-color:rgba(0,0,0,.14)}
+    body.theme-light .tab-btn{color:#52525b}
+    body.theme-light .tab-btn:hover{color:#111111;background:rgba(0,0,0,.06)}
+    body.theme-light .tab-btn.active{background:#ffffff;border-color:rgba(0,0,0,.22);color:#111111;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    body.theme-light .tab-badge{background:#111111;color:#ffffff}
+    body.theme-light .card-title{color:#111111}
+    body.theme-light .btn-start{background:#111111;border-color:#111111;color:#ffffff;box-shadow:none}
+    body.theme-light .btn-stop{background:#e4e4e7;border-color:rgba(0,0,0,.28);color:#111111}
+    body.theme-light .btn-reset{background:#ffffff;border-color:rgba(0,0,0,.25);color:#111111}
+    body.theme-light .param-val{color:#111111;background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.2)}
+    body.theme-light input[type="range"]{background:#e4e4e7;border-color:rgba(0,0,0,.2)}
+    body.theme-light input[type="range"]::-webkit-slider-thumb{background:#111111;border-color:#ffffff;box-shadow:0 0 6px rgba(0,0,0,.35)}
+    body.theme-light .seg-btn{background:#f4f4f5;border-color:rgba(0,0,0,.2);color:#3f3f46}
+    body.theme-light .seg-btn.active{background:#111111;border-color:#111111;color:#ffffff;box-shadow:none}
+    body.theme-light .slider-sw{background:rgba(0,0,0,.14);border-color:rgba(0,0,0,.26)}
+    body.theme-light .slider-sw::before{background:#52525b}
+    body.theme-light .switch input:checked+.slider-sw{background:#111111;border-color:#111111}
+    body.theme-light .switch input:checked+.slider-sw::before{background:#ffffff;box-shadow:none}
+    body.theme-light .iec-dot{background:rgba(0,0,0,.1);border-color:rgba(0,0,0,.18)}
+    body.theme-light .iec-dot.filled{background:#111111;border-color:#111111;box-shadow:none}
+    body.theme-light .stat-box{background:#f8fafc;border-color:rgba(0,0,0,.14)}
+    body.theme-light .stat-box strong{color:#111111}
+    body.theme-light .btn-csv{background:#111111;border-color:#111111;color:#ffffff}
+    body.theme-light .btn-clear{background:#f4f4f5;border-color:rgba(0,0,0,.25);color:#111111}
+    body.theme-light .table-scroll{background:#ffffff;border-color:rgba(0,0,0,.16)}
+    body.theme-light .obs-table th{background:#f4f4f5;color:#111111;border-bottom-color:rgba(0,0,0,.18)}
+    body.theme-light .obs-table td{border-bottom-color:rgba(0,0,0,.08);color:#18181b}
+    body.theme-light .obs-table tr:hover td{background:rgba(0,0,0,.04)}
+    body.theme-light .formula-box{background:#f4f4f5;border-color:rgba(0,0,0,.22);color:#111111}
+    body.theme-light .disclaimer-box{background:#f4f4f5;border-color:rgba(0,0,0,.2);color:#27272a}
+    body.theme-light #webgl-fallback{background:rgba(255,255,255,.94)}
+
+    @media(max-width:1020px){
+      .exp-sidebar{position:fixed;top:56px;bottom:0;left:0;width:246px;min-width:246px;box-shadow:10px 0 30px rgba(0,0,0,.65);transform:translateX(0)}
+      .app-body.nav-collapsed .exp-sidebar{width:246px;min-width:246px;transform:translateX(-100%);opacity:1}
+      .app-body:not(.nav-collapsed) .sidebar-backdrop{display:block}
+      .exp-section#section-simulation .workspace{grid-template-columns:1fr;grid-template-rows:56vh auto;overflow-y:auto}
+      .side-panel{border-left:none;border-top:1px solid var(--bd)}
+      .sec-grid-2,.fb-grid{grid-template-columns:1fr}
+      .section-scroll{padding:16px 15px 28px}
+    }
+    @media(max-width:600px){.lab-header{padding:8px 10px;height:auto;min-height:56px;flex-wrap:wrap}.sim-badge,.hud-top-right{display:none}.kv-value{font-size:1.65rem}.meter-card{padding:9px 11px;max-width:225px}}
   </style>
 </head>
 <body>
   <div class="app-shell">
     <header class="lab-header">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-        <div class="brand-title"><h1>3D VIRTUAL ELECTRICAL ENGINEERING LAB</h1><span>Breakdown Testing of Transformer Oil Using a Virtual Sphere Gap (IEC 60156 / ASTM D877 Model)</span></div>
+      <div class="header-left">
+        <button id="btn-nav-toggle" class="nav-toggle-btn open" title="Toggle Experiment Menu (Aim, Theory, Pretest, Procedure, Simulation, Posttest, Reference, Feedback)" aria-label="Toggle experiment navigation" aria-expanded="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+          <div class="brand-title"><h1>3D VIRTUAL ELECTRICAL ENGINEERING LAB</h1><span>Breakdown Testing of Transformer Oil using a Virtual Sphere Gap (IEC 60156 / ASTM D877 Model)</span></div>
+        </div>
       </div>
       <div class="header-right">
         <div class="sim-badge" title="Educational simulation only. Simulated readings do not represent physical laboratory measurements.">&#9432; EDUCATIONAL SIMULATION</div>
+        <div class="theme-switch" id="theme-switch" role="group" aria-label="Background Theme">
+          <button type="button" class="theme-opt active" data-theme="dark">&#9790; Dark</button>
+          <button type="button" class="theme-opt" data-theme="light">&#9728; Light</button>
+        </div>
         <button id="btn-audio" class="icon-btn" title="Toggle transformer hum &amp; spark audio"><span id="audio-icon">&#128263;</span> <span id="audio-label">Audio Off</span></button>
         <div id="status-pill" class="status-pill ready"><span class="status-dot"></span><span id="status-text">STANDBY</span></div>
       </div>
     </header>
 
+    <div class="app-body" id="app-body">
+      <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+      <aside class="exp-sidebar" id="exp-sidebar" aria-label="Experiment Sections">
+        <div class="sidebar-head"><span>Experiment Tree</span><small>8 Modules</small></div>
+        <nav class="nav-tree" id="nav-tree">
+          <button class="nav-item" data-section="aim"><span class="nav-dot">01</span><span class="nav-label">Aim</span></button>
+          <button class="nav-item" data-section="theory"><span class="nav-dot">02</span><span class="nav-label">Theory</span></button>
+          <button class="nav-item" data-section="pretest"><span class="nav-dot">03</span><span class="nav-label">Pretest</span><span class="nav-tag" id="nav-pre-tag">5 Qs</span></button>
+          <button class="nav-item" data-section="procedure"><span class="nav-dot">04</span><span class="nav-label">Procedure</span></button>
+          <button class="nav-item active" data-section="simulation"><span class="nav-dot">05</span><span class="nav-label">Simulation</span><span class="nav-tag">3D</span></button>
+          <button class="nav-item" data-section="posttest"><span class="nav-dot">06</span><span class="nav-label">Posttest</span><span class="nav-tag" id="nav-post-tag">5 Qs</span></button>
+          <button class="nav-item" data-section="reference"><span class="nav-dot">07</span><span class="nav-label">Reference</span></button>
+          <button class="nav-item" data-section="feedback"><span class="nav-dot">08</span><span class="nav-label">Feedback</span></button>
+        </nav>
+        <div class="sidebar-foot"><b>HV Oil BDV Lab</b>IEC 60156 / ASTM D877<br />0–100 kV AC Sphere Gap</div>
+      </aside>
+
+      <div class="main-stage">
+        <!-- 1. AIM -->
+        <section class="exp-section" id="section-aim">
+          <div class="section-scroll"><div class="content-wrap">
+            <div class="sec-hero">
+              <div>
+                <div class="sec-kicker">Module 01 &bull; Aim</div>
+                <h2>Breakdown Testing of Transformer Oil using a Virtual Sphere Gap</h2>
+                <p><strong>Aim:</strong> To determine the Dielectric Breakdown Voltage (BDV) and dielectric strength of mineral transformer oil samples (New/Dry, In-Service Aged, and Moisture-Contaminated) using a virtual sphere gap test cell in accordance with IEC 60156 and ASTM D877 standards.</p>
+              </div>
+              <button class="pill-btn" data-goto="theory">Next: Theory &rarr;</button>
+            </div>
+            <div class="sec-grid-2">
+              <div class="sec-card">
+                <h3>Primary Objectives</h3>
+                <ul>
+                  <li>Measure the AC RMS Breakdown Voltage (<em>V<sub>bd</sub></em>) of <strong>New/Dry</strong>, <strong>In-Service Aged</strong>, and <strong>Moisture-Contaminated</strong> transformer oil samples.</li>
+                  <li>Compute the mean dielectric strength <em>E<sub>bd</sub> = V<sub>bd</sub> / d</em> (in kV/mm) across a 6-trial IEC 60156 test sequence.</li>
+                  <li>Analyze how electrode gap spacing (<em>d</em>), spherical electrode diameter (<em>D</em>), and voltage ramp rate affect oil breakdown behavior.</li>
+                  <li>Compare simulated oil quality against standard serviceability thresholds (&gt; 50 kV for clean dry oil at 2.50 mm gap).</li>
+                </ul>
+              </div>
+              <div class="sec-card">
+                <h3>Virtual Apparatus &amp; Specifications</h3>
+                <table class="info-table">
+                  <thead><tr><th>Parameter / Component</th><th>Specification</th></tr></thead>
+                  <tbody>
+                    <tr><td>HV AC Supply Unit</td><td>0 – 100 kV RMS, 50 Hz variable ramp</td></tr>
+                    <tr><td>Test Electrodes</td><td>Brass/Chrome spheres (&Oslash; 12.5, 20.0, 25.0 mm)</td></tr>
+                    <tr><td>Electrode Gap (<em>d</em>)</td><td>0.50 – 4.00 mm (IEC standard: 2.50 mm)</td></tr>
+                    <tr><td>Voltage Ramp Rate</td><td>1.0, 2.0 (IEC std), 3.0 kV/s</td></tr>
+                    <tr><td>Oil Test Cell</td><td>Transparent borosilicate glass vessel</td></tr>
+                    <tr><td>Safety System</td><td>Auto trip on arc + clickable Emergency Stop</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="sec-footer-nav"><span></span><button class="pill-btn" data-goto="theory">Proceed to Theory &rarr;</button></div>
+          </div></div>
+        </section>
+
+        <!-- 2. THEORY -->
+        <section class="exp-section" id="section-theory">
+          <div class="section-scroll"><div class="content-wrap">
+            <div class="sec-hero">
+              <div>
+                <div class="sec-kicker">Module 02 &bull; Theory</div>
+                <h2>Dielectric Breakdown Theory of Transformer Oil</h2>
+                <p>Understanding electrical insulation, quasi-uniform sphere-gap fields, contamination-driven breakdown mechanisms, and IEC 60156 evaluation criteria.</p>
+              </div>
+              <button class="pill-btn" data-goto="pretest">Next: Pretest &rarr;</button>
+            </div>
+            <div class="sec-card">
+              <h3>1. Role of Insulating Oil &amp; Breakdown Voltage (BDV)</h3>
+              <p>Mineral transformer oil serves two critical functions inside power transformers: providing <strong>high-voltage electrical insulation</strong> between windings and core/tank, and acting as a <strong>thermal coolant</strong> to dissipate core and copper losses. The <strong>Breakdown Voltage (BDV)</strong> is the minimum 50/60 Hz RMS voltage at which the insulating oil abruptly loses its dielectric integrity and allows a self-sustaining electrical arc to bridge between two immersed electrodes.</p>
+              <div class="formula-box" style="margin:12px 0;">E<sub>bd</sub> = V<sub>bd</sub> / d &nbsp;&nbsp;(kV/mm)</div>
+              <p>Here <em>V<sub>bd</sub></em> is the measured RMS breakdown voltage in kilovolts (kV) and <em>d</em> is the inter-electrode gap spacing in millimeters (mm).</p>
+            </div>
+            <div class="sec-grid-2">
+              <div class="sec-card">
+                <h3>2. Why Spherical Electrodes (Sphere Gap)?</h3>
+                <ul>
+                  <li><strong>Quasi-Uniform Field:</strong> Polished spheres of diameter <em>D</em> separated by a small gap <em>d</em> create a controlled, predictable electric field along the central axis.</li>
+                  <li><strong>Corona Suppression:</strong> Rounded geometry eliminates sharp edges that would otherwise cause premature corona ionization before oil breakdown.</li>
+                  <li><strong>Geometry Ratio (<em>d/D</em>):</strong> As <em>d/D</em> increases, the field utilization factor decreases slightly, introducing mild field non-uniformity near the electrode surfaces.</li>
+                </ul>
+              </div>
+              <div class="sec-card">
+                <h3>3. Liquid Breakdown Mechanisms</h3>
+                <ul>
+                  <li><strong>Suspended Particle Bridge:</strong> Cellulose fibers, carbon soot, and dust particles polarize in the AC field, drift toward the highest-stress gap region, and align into a conductive bridge.</li>
+                  <li><strong>Moisture &amp; Vapor Cavitation:</strong> Water droplets (high permittivity &epsilon;<sub>r</sub> &approx; 80 vs. oil &epsilon;<sub>r</sub> &approx; 2.2) elongate under electric stress and vaporize via Joule heating, forming low-strength gas bubbles.</li>
+                  <li><strong>Electron Avalanche:</strong> Field-emitted electrons ionize oil molecules and gas pockets, rapidly expanding into a luminous plasma arc channel.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="sec-card">
+              <h3>4. Factors Affecting Oil BDV</h3>
+              <ul>
+                <li><strong>Moisture Content:</strong> Even 30–50 ppm of dissolved or free water sharply lowers BDV and increases statistical scatter across trials.</li>
+                <li><strong>Solid Impurities &amp; Carbon:</strong> Suspended cellulose fibers and carbon soot migrate to the highest electric field region and form conductive chains.</li>
+                <li><strong>Gap Distance (<em>d</em>) &amp; Sphere Diameter (<em>D</em>):</strong> Wider gaps increase Breakdown Voltage (<em>V<sub>bd</sub></em>), while pitted or carbonized sphere surfaces distort the local field.</li>
+                <li><strong>Voltage Ramp Rate:</strong> IEC 60156 standardizes <strong>2.0 kV/s</strong> (ASTM D877 uses 3.0 kV/s) for repeatable breakdown measurements.</li>
+              </ul>
+            </div>
+            <div class="sec-card">
+              <h3>5. Reference Benchmarks at IEC 60156 Standard Gap (d = 2.50 mm, 2.0 kV/s)</h3>
+              <table class="info-table">
+                <thead><tr><th>Oil Condition</th><th>Typical BDV (2.5 mm)</th><th>Mean Dielectric Strength</th><th>Serviceability Assessment</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>New / Dry Filtered Oil</strong></td><td>50 – 65+ kV</td><td>~20 – 26 kV/mm</td><td>Excellent dielectric integrity; fit for EHV/HV service</td></tr>
+                  <tr><td><strong>In-Service Aged Oil</strong></td><td>30 – 45 kV</td><td>~12 – 18 kV/mm</td><td>Moderate aging/oxidation; monitor or schedule dehydration</td></tr>
+                  <tr><td><strong>Moisture-Contaminated Oil</strong></td><td>&lt; 25 kV</td><td>&lt; 10 kV/mm</td><td>Unsafe; high water/particle content — requires filtration &amp; degassing</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="sec-footer-nav"><button class="pill-btn secondary" data-goto="aim">&larr; Aim</button><button class="pill-btn" data-goto="pretest">Proceed to Pretest &rarr;</button></div>
+          </div></div>
+        </section>
+
+        <!-- 3. PRETEST -->
+        <section class="exp-section" id="section-pretest">
+          <div class="section-scroll"><div class="content-wrap">
+            <div class="sec-hero">
+              <div>
+                <div class="sec-kicker">Module 03 &bull; Pretest</div>
+                <h2>Pre-Experiment Readiness Quiz</h2>
+                <p>Verify your foundational understanding of transformer oil dielectric testing, IEC 60156 test parameters, and high-voltage sphere-gap concepts before running the simulation.</p>
+              </div>
+              <div class="score-badge" id="pretest-score">Score: Not Submitted</div>
+            </div>
+            <div id="pretest-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+            <div class="quiz-actions">
+              <button class="pill-btn" id="btn-submit-pretest">&#10003; Submit Pretest</button>
+              <button class="pill-btn secondary" id="btn-reset-pretest">&#8635; Reset Answers</button>
+            </div>
+            <div class="sec-footer-nav"><button class="pill-btn secondary" data-goto="theory">&larr; Theory</button><button class="pill-btn" data-goto="procedure">Proceed to Procedure &rarr;</button></div>
+          </div></div>
+        </section>
+
+        <!-- 4. PROCEDURE -->
+        <section class="exp-section" id="section-procedure">
+          <div class="section-scroll"><div class="content-wrap">
+            <div class="sec-hero">
+              <div>
+                <div class="sec-kicker">Module 04 &bull; Procedure</div>
+                <h2>Step-by-Step Experimental Procedure</h2>
+                <p>Follow the standardized IEC 60156 sequence inside the 3D Virtual Lab to obtain 6 repeatable breakdown readings and export your observation table.</p>
+              </div>
+              <button class="pill-btn" data-goto="simulation">&#9654; Open 3D Simulation</button>
+            </div>
+            <div class="sec-card">
+              <h3>Experimental Steps</h3>
+              <ol>
+                <li><strong>Inspect Apparatus:</strong> Orbit and zoom the 3D test bench (or use the camera preset buttons: <em>Overview</em>, <em>Sphere Gap</em>, <em>Oil Cell</em>, <em>HV Supply</em>, <em>3D Meter</em>) to verify the borosilicate vessel, oil volume, micrometer screw, and HV unit.</li>
+                <li><strong>Select Oil Sample Condition:</strong> In the Simulation <em>Controls</em> tab, choose <em>New / Dry Filtered Oil</em>, <em>In-Service Aged Oil</em>, or <em>Moisture-Contaminated Oil</em>.</li>
+                <li><strong>Set Sphere Gap &amp; Diameter:</strong> Set <em>Sphere Gap Distance (d)</em> to <strong>2.50 mm</strong> (IEC 60156 standard) and select sphere diameter <em>D</em> (e.g., <strong>12.5 mm</strong>). Observe the micrometer thimble and left sphere adjust live in 3D.</li>
+                <li><strong>Configure Voltage Ramp Rate:</strong> Select <strong>2.0 kV/s</strong> (standard IEC ramp rate) or compare with 1.0 / 3.0 kV/s.</li>
+                <li><strong>Energize High Voltage:</strong> Click <strong>START</strong>. Watch the variac knob rotate, the 50 Hz AC waveform grow on the oscilloscope, and the digital kV voltmeter climb smoothly.</li>
+                <li><strong>Observe Dielectric Breakdown:</strong> At the critical field, an electric arc bridges the sphere gap, gas bubbles rise through the oil, the HV supply trips automatically, and the trial is logged to the Data Table.</li>
+                <li><strong>Complete 6-Trial IEC Sequence:</strong> Click <strong>RESET</strong> and repeat for <strong>6 trials</strong> (watch the <em>IEC 60156 6-Trial Sequence</em> dots fill). Use <strong>STOP</strong> to pause mid-ramp or <strong>EMERGENCY STOP</strong> (panel or 3D red button) for instant trip.</li>
+                <li><strong>Analyze &amp; Export Data:</strong> Switch to the <strong>Data &amp; Table</strong> tab inside the Simulation section to inspect Mean BDV, Mean Dielectric Strength, Standard Deviation, and export via <strong>Download CSV</strong>.</li>
+              </ol>
+              <div class="formula-box" style="margin-top:12px;">V<sub>mean</sub> = (V<sub>1</sub> + V<sub>2</sub> + V<sub>3</sub> + V<sub>4</sub> + V<sub>5</sub> + V<sub>6</sub>) / 6 &nbsp;&nbsp;|&nbsp;&nbsp; E<sub>bd</sub> = V<sub>mean</sub> / d &nbsp;(kV/mm)</div>
+            </div>
+            <div class="sec-grid-2">
+              <div class="sec-card">
+                <h3>Safety Precautions</h3>
+                <ul>
+                  <li><strong>HV Interlock &amp; Grounding:</strong> Ensure the chassis and low-voltage sphere terminal are solidly earthed before energizing.</li>
+                  <li><strong>Bubble-Free Settling:</strong> In physical testing, pour oil gently and wait for air bubbles to escape before ramping voltage.</li>
+                  <li><strong>Clean Polished Electrodes:</strong> Remove carbon deposits after arcs so pitted spots do not distort the electric field.</li>
+                  <li><strong>Parameter Lock:</strong> Never alter gap spacing or sphere diameter while HV is energized (locked automatically during ramp).</li>
+                </ul>
+              </div>
+              <div class="sec-card">
+                <h3>Pre-Run Readiness Checklist</h3>
+                <div class="chk-list">
+                  <label class="chk-item"><input type="checkbox" /> Test cell inspected &amp; oil sample selected</label>
+                  <label class="chk-item"><input type="checkbox" /> Sphere gap calibrated to desired spacing (e.g. 2.50 mm)</label>
+                  <label class="chk-item"><input type="checkbox" /> Voltage ramp rate selected (2.0 kV/s standard)</label>
+                  <label class="chk-item"><input type="checkbox" /> Emergency Stop &amp; ground interlock verified</label>
+                  <label class="chk-item"><input type="checkbox" /> Ready to record 6 consecutive breakdown trials</label>
+                </div>
+              </div>
+            </div>
+            <div class="sec-footer-nav"><button class="pill-btn secondary" data-goto="pretest">&larr; Pretest</button><button class="pill-btn" data-goto="simulation">Launch Simulation &rarr;</button></div>
+          </div></div>
+        </section>
+
+        <!-- 5. SIMULATION (3D Simulation + Controls + Data & Data Table) -->
+        <section class="exp-section active" id="section-simulation">
     <main class="workspace">
       <section class="viewport-wrap" id="viewport-wrap">
         <canvas id="three-canvas"></canvas>
@@ -170,8 +575,7 @@
       <aside class="side-panel">
         <nav class="panel-tabs">
           <button class="tab-btn active" data-tab="controls">Controls</button>
-          <button class="tab-btn" data-tab="observations">Results <span class="tab-badge" id="obs-count-badge">0</span></button>
-          <button class="tab-btn" data-tab="manual">Lab Manual</button>
+          <button class="tab-btn" data-tab="observations">Data &amp; Table <span class="tab-badge" id="obs-count-badge">0</span></button>
         </nav>
 
         <div class="panel-body active" id="tab-controls">
@@ -237,73 +641,289 @@
               <tbody id="obs-tbody"><tr><td colspan="7" class="obs-empty">No breakdown trials recorded yet.<br />Press <b>START</b> to ramp the HV supply and record simulated breakdown voltages automatically.</td></tr></tbody>
             </table>
           </div>
+          <div class="formula-box" id="dynamic-conclusion-box" style="text-align:left;font-size:.73rem;line-height:1.5;"><strong>Session Observation Summary:</strong><br />No trials recorded yet. Run tests in the Controls tab to generate live session statistics here.</div>
           <div class="disclaimer-box">Per IEC 60156, standard transformer oil evaluation averages 6 consecutive breakdown trials at 2.50 mm gap and 2.0 kV/s ramp rate. Exported CSV files are tagged as simulated educational data.</div>
-        </div>
-
-        <div class="panel-body" id="tab-manual">
-          <div class="manual-pills">
-            <button class="manual-pill active" data-manual="procedure">Procedure</button>
-            <button class="manual-pill" data-manual="theory">Theory</button>
-            <button class="manual-pill" data-manual="precautions">Precautions</button>
-            <button class="manual-pill" data-manual="conclusion">Conclusion</button>
-          </div>
-          <div class="manual-section active" id="manual-procedure">
-            <div class="card">
-              <h3>Experimental Procedure</h3>
-              <ol>
-                <li><strong>Inspect Apparatus:</strong> Rotate and zoom the 3D scene to inspect the transparent borosilicate test cell, transformer oil volume, spherical electrodes, micrometer assembly, and HV AC supply unit.</li>
-                <li><strong>Select Oil Sample:</strong> Choose the transformer oil condition (<em>New/Dry</em>, <em>In-Service Aged</em>, or <em>Moisture-Contaminated</em>) in Controls.</li>
-                <li><strong>Set Sphere Gap:</strong> Adjust <em>Sphere Gap Distance (d)</em> (IEC 60156 standard is <strong>2.50 mm</strong>) and electrode diameter; observe the 3D micrometer screw and sphere move live.</li>
-                <li><strong>Select Ramp Rate:</strong> Choose the AC voltage rise rate (standard is <strong>2.0 kV/s</strong>).</li>
-                <li><strong>Energize HV Supply:</strong> Click <strong>START</strong>. The variac dial rotates, the 50 Hz waveform grows, and the digital kV voltmeter ramps steadily upward.</li>
-                <li><strong>Observe Breakdown:</strong> At the critical electric field, an animated spark bridges the sphere gap, gas bubbles rise, and the HV breaker trips while latching the peak Breakdown Voltage (BDV).</li>
-                <li><strong>Repeat Trials:</strong> Click <strong>RESET</strong> and repeat for 6 trials to compute a mean BDV. Use <strong>STOP</strong> to pause or <strong>EMERGENCY STOP</strong> for immediate shutdown.</li>
-                <li><strong>Analyze &amp; Export:</strong> Review the Results tab for mean dielectric strength and export observations via <strong>Download CSV</strong>.</li>
-              </ol>
-            </div>
-          </div>
-          <div class="manual-section" id="manual-theory">
-            <div class="card">
-              <h3>Dielectric Breakdown Theory</h3>
-              <p>Mineral transformer oil provides both <strong>electrical insulation</strong> and <strong>thermal cooling</strong>. Its insulating capability is measured by its <strong>Breakdown Voltage (BDV)</strong> — the minimum RMS AC voltage at which an arc channel bridges two immersed electrodes.</p>
-              <div class="formula-box" style="margin:9px 0;">E<sub>bd</sub> = V<sub>bd</sub> / d &nbsp;(kV/mm)</div>
-              <p><strong>Spherical electrodes</strong> of diameter <em>D</em> separated by a small gap <em>d</em> establish a quasi-uniform electric field in the central gap while suppressing sharp-edge corona. Beyond a critical field threshold, suspended micro-fibers, water droplets, and dissolved gases align along field lines and ionize via electron avalanche, initiating arc breakdown.</p>
-            </div>
-            <div class="card">
-              <h3>Factors Affecting Oil BDV</h3>
-              <ul>
-                <li><strong>Moisture &amp; Dissolved Water:</strong> Even 30–50 ppm of water drastically lowers BDV via high-permittivity polarization and vapor bubble formation.</li>
-                <li><strong>Suspended Carbon &amp; Fibers:</strong> Cellulose fibers or carbon particles migrate into the high-field gap and form conductive bridges.</li>
-                <li><strong>Gap Distance &amp; Sphere Geometry:</strong> Larger gaps raise BDV, while field non-uniformity grows slightly with <em>d/D</em>.</li>
-                <li><strong>Reference Benchmarks (2.5 mm):</strong> Clean dry oil &gt; <strong>50–60 kV</strong>; aged oil ~<strong>30–45 kV</strong>; wet/contaminated oil &lt; <strong>25 kV</strong>.</li>
-              </ul>
-            </div>
-          </div>
-          <div class="manual-section" id="manual-precautions">
-            <div class="card">
-              <h3>Laboratory &amp; Simulation Precautions</h3>
-              <ul>
-                <li><strong>High-Voltage Safety Interlock:</strong> Never open the protective chamber or touch electrode stems while HV is energized; trigger <strong>EMERGENCY STOP</strong> immediately on any fault.</li>
-                <li><strong>Proper Grounding:</strong> Ensure the test chassis and grounded electrode terminal are connected to laboratory earth before energizing.</li>
-                <li><strong>Bubble-Free Oil Filling:</strong> Pour oil gently down the cell wall and allow settling so trapped air bubbles do not cause premature breakdowns.</li>
-                <li><strong>Clean &amp; Polished Spheres:</strong> Pitted or carbon-coated electrodes distort the local electric field and skew readings.</li>
-                <li><strong>Lock Parameters During Test:</strong> Never alter gap spacing or sphere diameter while HV is applied.</li>
-              </ul>
-            </div>
-            <div class="disclaimer-box"><strong>Educational Integrity:</strong> This 3D virtual lab is an educational simulator illustrating theoretical dielectric trends and dispersion for instruction; it must not be cited as physical lab test data.</div>
-          </div>
-          <div class="manual-section" id="manual-conclusion">
-            <div class="card">
-              <h3>Conclusion</h3>
-              <p>This virtual sphere-gap experiment demonstrates how transformer oil withstands increasing AC electric stress up to a critical dielectric threshold before abruptly transitioning into an ionized arc. Adjusting gap spacing, sphere diameter, and oil purity illustrates the direct link between field intensity, contamination, and dielectric strength.</p>
-              <div class="formula-box" id="dynamic-conclusion-box" style="margin-top:10px;text-align:left;font-size:.73rem;line-height:1.5;"><strong>Session Observation Summary:</strong><br />No trials recorded yet. Run tests in the Controls tab to generate live session statistics here.</div>
-            </div>
-          </div>
         </div>
       </aside>
     </main>
+        </section>
+
+        <!-- 6. POSTTEST -->
+        <section class="exp-section" id="section-posttest">
+          <div class="section-scroll"><div class="content-wrap">
+            <div class="sec-hero">
+              <div>
+                <div class="sec-kicker">Module 06 &bull; Posttest</div>
+                <h2>Post-Experiment Assessment Quiz</h2>
+                <p>Evaluate your analytical interpretation of breakdown voltage data, dielectric strength calculations, and oil condition diagnosis after completing the simulation.</p>
+              </div>
+              <div class="score-badge" id="posttest-score">Score: Not Submitted</div>
+            </div>
+            <div id="posttest-container" style="display:flex;flex-direction:column;gap:12px;"></div>
+            <div class="quiz-actions">
+              <button class="pill-btn" id="btn-submit-posttest">&#10003; Submit Posttest</button>
+              <button class="pill-btn secondary" id="btn-reset-posttest">&#8635; Reset Answers</button>
+            </div>
+            <div class="sec-footer-nav"><button class="pill-btn secondary" data-goto="simulation">&larr; Back to Simulation</button><button class="pill-btn" data-goto="reference">Proceed to Reference &rarr;</button></div>
+          </div></div>
+        </section>
+
+        <!-- 7. REFERENCE -->
+        <section class="exp-section" id="section-reference">
+          <div class="section-scroll"><div class="content-wrap">
+            <div class="sec-hero">
+              <div>
+                <div class="sec-kicker">Module 07 &bull; Reference</div>
+                <h2>Standards, Textbooks &amp; Technical References</h2>
+                <p>Authoritative international standards and high-voltage engineering literature governing transformer oil dielectric breakdown testing.</p>
+              </div>
+              <button class="pill-btn" data-goto="feedback">Next: Feedback &rarr;</button>
+            </div>
+            <div class="sec-grid-2">
+              <div class="sec-card">
+                <h3>Testing Standards</h3>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div class="ref-item"><span class="ref-badge">IEC 60156</span><strong>Insulating Liquids — Determination of the Breakdown Voltage at Power Frequency</strong><span>Specifies 2.50 mm gap with spherical or mushroom electrodes, 2.0 kV/s voltage ramp rate, and 6 consecutive breakdowns per test sample.</span></div>
+                  <div class="ref-item"><span class="ref-badge">ASTM D877</span><strong>Standard Test Method for Dielectric Breakdown Voltage of Insulating Liquids Using Disk Electrodes</strong><span>Standard North American routine acceptance test using flat disk electrodes and 3.0 kV/s ramp rate for new mineral oils.</span></div>
+                  <div class="ref-item"><span class="ref-badge">ASTM D1816</span><strong>Dielectric Breakdown Voltage Using VDE Electrodes</strong><span>Uses spherically capped VDE electrodes (1 mm or 2 mm gap) with gentle oil circulation, highly sensitive to moisture and micro-particles.</span></div>
+                  <div class="ref-item"><span class="ref-badge">IS 6792 / IEEE C57.106</span><strong>Guide for Acceptance and Maintenance of Insulating Mineral Oil in Electrical Equipment</strong><span>Defines minimum acceptable BDV limits by transformer voltage class (e.g., &ge; 30–50 kV depending on kV rating).</span></div>
+                </div>
+              </div>
+              <div class="sec-card">
+                <h3>Books &amp; Academic Literature</h3>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <div class="ref-item"><span class="ref-badge">TEXTBOOK</span><strong>M. S. Naidu &amp; V. Kamaraju — High Voltage Engineering (McGraw-Hill)</strong><span>Chapter on Conduction and Breakdown in Liquid Dielectrics: suspended particle theory, cavity breakdown, and oil testing apparatus.</span></div>
+                  <div class="ref-item"><span class="ref-badge">TEXTBOOK</span><strong>E. Kuffel, W. S. Zaengl &amp; J. Kuffel — High Voltage Engineering Fundamentals (Newnes)</strong><span>Covers uniform and sphere-gap electric field distribution, liquid dielectric ionization, and HV measurement techniques.</span></div>
+                  <div class="ref-item"><span class="ref-badge">TEXTBOOK</span><strong>C. L. Wadhwa — High Voltage Engineering (New Age International)</strong><span>Detailed Indian standard (IS 6792) transformer oil BDV test cell setup, precautions, and dielectric strength interpretation.</span></div>
+                  <div class="ref-item"><span class="ref-badge">VIRTUAL LABS</span><strong>Electrical Engineering Virtual Lab Model</strong><span>Interactive 3D sphere-gap educational simulator with statistical scatter for instructional demonstration.</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="sec-footer-nav"><button class="pill-btn secondary" data-goto="posttest">&larr; Posttest</button><button class="pill-btn" data-goto="feedback">Proceed to Feedback &rarr;</button></div>
+          </div></div>
+        </section>
+
+        <!-- 8. FEEDBACK -->
+        <section class="exp-section" id="section-feedback">
+          <div class="section-scroll"><div class="content-wrap">
+            <div class="sec-hero">
+              <div>
+                <div class="sec-kicker">Module 08 &bull; Feedback</div>
+                <h2>Experiment Feedback &amp; Evaluation</h2>
+                <p>Share your experience with the 3D Transformer Oil Breakdown Virtual Lab so we can improve clarity, realism, and learning support.</p>
+              </div>
+            </div>
+            <form class="sec-card" id="feedback-form" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="fb-grid">
+                <div class="fb-field"><label for="fb-name">Full Name</label><input class="fb-input" id="fb-name" type="text" placeholder="Enter your name" required /></div>
+                <div class="fb-field"><label for="fb-email">Email / Roll No. (Optional)</label><input class="fb-input" id="fb-email" type="text" placeholder="student@institute.edu or Roll No." /></div>
+                <div class="fb-field">
+                  <label for="fb-role">Role</label>
+                  <select class="lab-select" id="fb-role"><option value="Student">Student</option><option value="Faculty">Faculty / Instructor</option><option value="Researcher">Researcher / Engineer</option></select>
+                </div>
+                <div class="fb-field">
+                  <label>Overall Lab Rating</label>
+                  <div class="star-row" id="fb-stars">
+                    <button type="button" class="star-btn active" data-rate="1">&#9733;</button>
+                    <button type="button" class="star-btn active" data-rate="2">&#9733;</button>
+                    <button type="button" class="star-btn active" data-rate="3">&#9733;</button>
+                    <button type="button" class="star-btn active" data-rate="4">&#9733;</button>
+                    <button type="button" class="star-btn active" data-rate="5">&#9733;</button>
+                    <span id="fb-rate-lbl" style="font:.78rem var(--mono);color:var(--cyan);margin-left:6px;">5 / 5</span>
+                  </div>
+                </div>
+              </div>
+              <div class="fb-field">
+                <label>Helpful Aspects</label>
+                <div class="sec-grid-2">
+                  <label class="chk-item"><input type="checkbox" name="fb-aspect" value="3D Sphere-Gap & Spark Visualization" checked /> 3D Sphere-Gap &amp; Spark Visualization</label>
+                  <label class="chk-item"><input type="checkbox" name="fb-aspect" value="Live Data & CSV Observation Table" checked /> Live Data &amp; CSV Observation Table</label>
+                  <label class="chk-item"><input type="checkbox" name="fb-aspect" value="Clear Aim, Theory & Procedure" checked /> Clear Aim, Theory &amp; Procedure</label>
+                  <label class="chk-item"><input type="checkbox" name="fb-aspect" value="Pretest & Posttest Quizzes" /> Pretest &amp; Posttest Quizzes</label>
+                </div>
+              </div>
+              <div class="fb-field">
+                <label for="fb-comments">Suggestions / Comments</label>
+                <textarea class="fb-textarea" id="fb-comments" placeholder="Write your observations, suggestions, or any issue faced during the virtual experiment..." required></textarea>
+              </div>
+              <div class="quiz-actions">
+                <button type="submit" class="pill-btn">&#10003; Submit Feedback</button>
+                <button type="button" class="pill-btn secondary" id="btn-reset-fb">&#8635; Clear Form</button>
+              </div>
+              <div class="fb-toast" id="fb-toast"></div>
+            </form>
+            <div class="sec-footer-nav"><button class="pill-btn secondary" data-goto="reference">&larr; Reference</button><button class="pill-btn" data-goto="simulation">Return to Simulation &rarr;</button></div>
+          </div></div>
+        </section>
+      </div>
+    </div>
   </div>
 
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id), $$ = (s) => document.querySelectorAll(s);
+
+      // Background Theme Switcher (Dark / Light)
+      const applyTheme = (mode) => {
+        const isLight = mode === "light";
+        document.body.classList.toggle("theme-light", isLight);
+        $$("#theme-switch .theme-opt").forEach((b) => b.classList.toggle("active", b.dataset.theme === mode));
+        try { localStorage.setItem("vlab_theme", mode); } catch (_) {}
+        if (typeof window.setSimTheme === "function") window.setSimTheme(mode);
+      };
+      let savedTheme = "dark";
+      try { savedTheme = localStorage.getItem("vlab_theme") || "dark"; } catch (_) {}
+      if (savedTheme !== "light" && savedTheme !== "dark") savedTheme = "dark";
+      applyTheme(savedTheme);
+      $$("#theme-switch .theme-opt").forEach((b) => b.onclick = () => applyTheme(b.dataset.theme));
+
+      // Left Corner Three-Line Menu & Section Router
+      const bodyEl = $("app-body"), toggleBtn = $("btn-nav-toggle"), backdrop = $("sidebar-backdrop");
+      const setNavOpen = (open) => {
+        bodyEl.classList.toggle("nav-collapsed", !open);
+        toggleBtn.classList.toggle("open", open);
+        toggleBtn.setAttribute("aria-expanded", String(open));
+        setTimeout(() => window.dispatchEvent(new Event("resize")), 260);
+      };
+      if (window.innerWidth <= 1020) setNavOpen(false);
+      toggleBtn.onclick = () => setNavOpen(bodyEl.classList.contains("nav-collapsed"));
+      backdrop.onclick = () => setNavOpen(false);
+
+      const openSection = (sec) => {
+        $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.section === sec));
+        $$(".exp-section").forEach((s) => s.classList.toggle("active", s.id === "section-" + sec));
+        if (window.innerWidth <= 1020) setNavOpen(false);
+        if (sec === "simulation") requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+      };
+      $$(".nav-item").forEach((b) => b.onclick = () => openSection(b.dataset.section));
+      $$("[data-goto]").forEach((b) => b.onclick = () => openSection(b.dataset.goto));
+
+      // Pretest & Posttest Quiz Engine
+      const PRETEST_QS = [
+        {
+          q: "1. What are the two primary functions of mineral oil inside a power transformer?",
+          opts: ["Lubrication and magnetic flux generation", "Electrical insulation and thermal cooling", "Voltage step-up and harmonic filtering", "Mechanical clamping and earthing"],
+          ans: 1,
+          exp: "Transformer oil provides high dielectric insulation between live windings/tank and transfers heat away from the core and windings."
+        },
+        {
+          q: "2. According to IEC 60156, what is the standard electrode gap distance (d) used for transformer oil BDV testing?",
+          opts: ["0.50 mm", "1.00 mm", "2.50 mm", "10.0 mm"],
+          ans: 2,
+          exp: "IEC 60156 specifies a standard inter-electrode gap spacing of 2.50 mm with a 2.0 kV/s AC voltage ramp rate."
+        },
+        {
+          q: "3. Why are polished spherical (or spherically capped) electrodes used in the oil test cell instead of sharp needle tips?",
+          opts: ["To establish a quasi-uniform field and suppress premature corona", "To increase eddy current losses in the oil", "To boil moisture droplets faster", "To reduce the cell glass thickness"],
+          ans: 0,
+          exp: "Spherical electrodes avoid high localized field concentration at sharp edges, producing a quasi-uniform field in the central gap."
+        },
+        {
+          q: "4. Which impurity causes the most severe drop in transformer oil Breakdown Voltage?",
+          opts: ["Nitrogen gas blanket", "Dissolved and free moisture (water droplets) & fibers", "Clean borosilicate glass contact", "Low ambient room light"],
+          ans: 1,
+          exp: "Water has a high relative permittivity (~80 vs ~2.2 for oil) and forms conductive/vapor bridges along electric field lines, drastically lowering BDV."
+        },
+        {
+          q: "5. Under IEC 60156, what is the standard AC voltage rise (ramp) rate applied during a BDV test?",
+          opts: ["0.2 kV/s", "2.0 kV/s", "10.0 kV/s", "50.0 kV/s"],
+          ans: 1,
+          exp: "IEC 60156 mandates a steady voltage ramp of 2.0 kV/s until breakdown occurs."
+        }
+      ];
+
+      const POSTTEST_QS = [
+        {
+          q: "1. If a 2.50 mm oil gap breaks down at 55.0 kV RMS, what is the apparent dielectric strength E_bd?",
+          opts: ["11.0 kV/mm", "22.0 kV/mm", "27.5 kV/mm", "137.5 kV/mm"],
+          ans: 1,
+          exp: "Using E_bd = V_bd / d = 55.0 kV / 2.50 mm = 22.0 kV/mm."
+        },
+        {
+          q: "2. How many consecutive breakdown trials are typically averaged to report a standard IEC 60156 BDV result?",
+          opts: ["1 single reading", "2 readings", "6 readings", "20 readings"],
+          ans: 2,
+          exp: "IEC 60156 computes the arithmetic mean of 6 consecutive breakdown tests on the filled cell."
+        },
+        {
+          q: "3. A 2.50 mm test yields a mean BDV of 19.5 kV with high scatter across trials. What does this indicate?",
+          opts: ["New, ultra-dry filtered transformer oil", "Moisture/particle contamination requiring filtration & degassing", "Excessively large sphere diameter", "Normal EHV-grade oil performance"],
+          ans: 1,
+          exp: "BDV below 25 kV at 2.50 mm indicates severe moisture or suspended particulate contamination; clean dry oil exceeds 50 kV."
+        },
+        {
+          q: "4. Increasing the sphere gap distance (d) from 1.5 mm to 3.0 mm for the same oil sample generally causes the Breakdown Voltage (kV) to:",
+          opts: ["Increase (roughly proportional to gap distance)", "Drop to zero immediately", "Stay completely independent of gap", "Invert the AC frequency"],
+          ans: 0,
+          exp: "Since V_bd ≈ E_bd × d (modulated slightly by d/D field factor), widening the gap requires a higher applied voltage to reach the critical breakdown field."
+        },
+        {
+          q: "5. Why must sphere gap spacing and oil selection remain locked while the HV supply is ramping?",
+          opts: ["To save browser memory", "To maintain test safety interlock and prevent altering field geometry mid-measurement", "To keep the oscilloscope trace green", "Because AC voltage cannot be stopped once started"],
+          ans: 1,
+          exp: "Adjusting electrodes under energized HV violates high-voltage safety interlocks and invalidates the constant-gap breakdown measurement."
+        }
+      ];
+
+      const buildQuiz = (prefix, qs) => {
+        const box = $(prefix + "-container"), scoreEl = $(prefix + "-score"), tagEl = $("nav-" + (prefix === "pretest" ? "pre" : "post") + "-tag");
+        const render = () => {
+          box.innerHTML = qs.map((item, idx) => `
+            <div class="quiz-card" data-q="${idx}">
+              <div class="quiz-q">${item.q}</div>
+              <div class="quiz-opts">
+                ${item.opts.map((opt, oi) => `<label class="quiz-opt"><input type="radio" name="${prefix}-q${idx}" value="${oi}" /><span>${opt}</span></label>`).join("")}
+              </div>
+              <div class="quiz-exp" id="${prefix}-exp-${idx}"></div>
+            </div>
+          `).join("");
+          scoreEl.textContent = "Score: Not Submitted";
+          if (tagEl) tagEl.textContent = `${qs.length} Qs`;
+        };
+        render();
+        $("btn-submit-" + prefix).onclick = () => {
+          let score = 0;
+          qs.forEach((item, idx) => {
+            const sel = box.querySelector(`input[name="${prefix}-q${idx}"]:checked`);
+            const chosen = sel ? +sel.value : -1;
+            const labels = box.querySelectorAll(`.quiz-card[data-q="${idx}"] .quiz-opt`);
+            labels.forEach((l, oi) => {
+              l.classList.remove("correct", "wrong");
+              if (oi === item.ans) l.classList.add("correct");
+              else if (oi === chosen && chosen !== item.ans) l.classList.add("wrong");
+            });
+            if (chosen === item.ans) score++;
+            const exp = $(prefix + "-exp-" + idx);
+            exp.innerHTML = `<strong>${chosen === item.ans ? "Correct!" : (chosen === -1 ? "Unanswered." : "Incorrect.")}</strong> ${item.exp}`;
+            exp.classList.add("show");
+          });
+          scoreEl.textContent = `Score: ${score} / ${qs.length}`;
+          if (tagEl) tagEl.textContent = `${score}/${qs.length}`;
+        };
+        $("btn-reset-" + prefix).onclick = render;
+      };
+      buildQuiz("pretest", PRETEST_QS);
+      buildQuiz("posttest", POSTTEST_QS);
+
+      // Feedback Form
+      let fbRating = 5;
+      const syncStars = () => {
+        $$("#fb-stars .star-btn").forEach((b) => b.classList.toggle("active", +b.dataset.rate <= fbRating));
+        $("fb-rate-lbl").textContent = `${fbRating} / 5`;
+      };
+      $$("#fb-stars .star-btn").forEach((b) => b.onclick = () => { fbRating = +b.dataset.rate; syncStars(); });
+      $("feedback-form").onsubmit = (e) => {
+        e.preventDefault();
+        const name = $("fb-name").value.trim() || "Participant", role = $("fb-role").value;
+        const aspects = [...document.querySelectorAll('input[name="fb-aspect"]:checked')].map((c) => c.value);
+        const toast = $("fb-toast");
+        toast.innerHTML = `<strong>Thank you, ${name.replace(/[<>&]/g, "")}!</strong> Your feedback (${role}, Rating: ${fbRating}/5) has been recorded in this session.${aspects.length ? "<br/>Highlighted aspects: " + aspects.join(", ") + "." : ""}`;
+        toast.classList.add("show");
+      };
+      $("btn-reset-fb").onclick = () => { $("feedback-form").reset(); fbRating = 5; syncStars(); $("fb-toast").classList.remove("show"); };
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script>
@@ -367,7 +987,7 @@
       Object.assign(renderer, { toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12, outputEncoding: THREE.sRGBEncoding });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-      const scene = new THREE.Scene(); scene.background = new THREE.Color(0x040916); scene.fog = new THREE.FogExp2(0x040916, .032);
+      const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050505); scene.fog = new THREE.FogExp2(0x050505, .032);
       const camera = new THREE.PerspectiveCamera(44, 1, .1, 100); camera.position.set(4.8, 3.8, 6.4);
       const controls = new THREE.OrbitControls(camera, $("three-canvas"));
       Object.assign(controls, { enableDamping: true, dampingFactor: .07, minDistance: 1.6, maxDistance: 16, maxPolarAngle: Math.PI * .495 });
@@ -376,10 +996,10 @@
       const CAMS = { overview:[4.8,3.8,6.4,.2,1.35,0], gap:[.55,2.15,2.35,.55,1.9,0], cell:[1.9,2.8,3.2,.55,1.85,0], supply:[-3.8,3,3.8,-2.1,1.5,-.3], panel:[1.2,1.75,4.3,.55,.9,1.45] };
 
       // Lights & Helpers
-      scene.add(new THREE.HemisphereLight(0x7cc4ff, 0x0a1326, .65));
-      const dl = new THREE.DirectionalLight(0xeef6ff, 1.25); dl.position.set(5.5, 9.5, 6); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048);
+      const hemi = new THREE.HemisphereLight(0xf5f5f5, 0x0a0a0a, .65); scene.add(hemi);
+      const dl = new THREE.DirectionalLight(0xffffff, 1.25); dl.position.set(5.5, 9.5, 6); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048);
       Object.assign(dl.shadow.camera, { near: 1, far: 26, left: -7, right: 7, top: 7, bottom: -7 }); dl.shadow.bias = -.0005; scene.add(dl);
-      const rim = new THREE.DirectionalLight(0x00e5ff, .7); rim.position.set(-6, 4.5, -5); scene.add(rim);
+      const rim = new THREE.DirectionalLight(0xffffff, .55); rim.position.set(-6, 4.5, -5); scene.add(rim);
       const oilLt = new THREE.PointLight(0xf59e0b, .65, 4.5); oilLt.position.set(.55, 2, .4); scene.add(oilLt);
       const spkLt = new THREE.PointLight(0x7df9ff, 0, 12); spkLt.position.set(.55, 1.9, 0); scene.add(spkLt);
 
@@ -389,37 +1009,39 @@
         if (sh) o.castShadow = o.receiveShadow = true; par.add(o); return o;
       };
       const mkTex = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); fn(x); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return { x, t }; };
-      const [mDark, mSlt, mBrs, mChr, mCer, mIns, mCop, mRub] = [mat(0x0f1f3d,.48,.68), mat(0x1b2e52,.4,.75), mat(0xe2b144,.18,.92), mat(0xd9e4f2,.16,.94), mat(0xe6edf7,.28,.08), mat(0x7a3e2e,.3,.1), mat(0xc86d3b,.28,.88), mat(0x111827,.85,.05)];
+      const [mDark, mSlt, mBrs, mChr, mCer, mIns, mCop, mRub] = [mat(0x141414,.48,.68), mat(0x262626,.4,.75), mat(0xe2b144,.18,.92), mat(0xe5e5e5,.16,.94), mat(0xf0f0f0,.28,.08), mat(0x7a3e2e,.3,.1), mat(0xc86d3b,.28,.88), mat(0x0c0c0c,.85,.05)];
 
       // Bench, Grid & Apparatus Base
-      add(new THREE.BoxGeometry(16,.4,10), mat(0x091326,.72,.25), [0,-.2,0]);
-      const grid = new THREE.GridHelper(16, 32, 0x00e5ff, 0x122b54); grid.position.y = .003; grid.material.opacity = .32; grid.material.transparent = true; scene.add(grid);
+      const benchMat = mat(0x0a0a0a,.72,.25);
+      add(new THREE.BoxGeometry(16,.4,10), benchMat, [0,-.2,0]);
+      const gridDark = new THREE.GridHelper(16, 32, 0xffffff, 0x262626); gridDark.position.y = .003; gridDark.material.opacity = .28; gridDark.material.transparent = true; scene.add(gridDark);
+      const gridLight = new THREE.GridHelper(16, 32, 0x111111, 0x94a3b8); gridLight.position.y = .003; gridLight.material.opacity = .35; gridLight.material.transparent = true; gridLight.visible = false; scene.add(gridLight);
       const app = new THREE.Group(); scene.add(app);
       [[-3.1,-1.6],[3.1,-1.6],[-3.1,1.6],[3.1,1.6]].forEach(([x,z]) => add(new THREE.CylinderGeometry(.16,.2,.1,18), mRub, [x,.05,z], app));
       add(new THREE.BoxGeometry(6.8,.95,3.6), mDark, [0,.575,0], app);
-      add(new THREE.BoxGeometry(6.82,.035,.035), mat(0x00e5ff,.2,0,{emissive:0x00b4d8,emissiveIntensity:.85}), [0,1.04,1.8], app, false);
+      add(new THREE.BoxGeometry(6.82,.035,.035), mat(0xffffff,.2,0,{emissive:0xd4d4d4,emissiveIntensity:.7}), [0,1.04,1.8], app, false);
       add(new THREE.BoxGeometry(6.6,.08,3.4), mSlt, [0,1.09,0], app);
-      add(new THREE.BoxGeometry(6.4,.72,.12), mat(0x081329,.38,.5), [0,.58,1.81], app, false, [-.14,0,0]);
+      add(new THREE.BoxGeometry(6.4,.72,.12), mat(0x0e0e0e,.38,.5), [0,.58,1.81], app, false, [-.14,0,0]);
 
       // 3D Voltmeter, Nameplate, Variac, Lamps & Clickable E-Stop
       const mtr = mkTex(512, 256, () => {});
       const draw3DMeter = () => {
-        const c = mtr.x; c.fillStyle = "#030b1a"; c.fillRect(0,0,512,256); c.strokeStyle = "#0ea5e9"; c.lineWidth = 4; c.strokeRect(8,8,496,240);
-        c.fillStyle = "#38bdf8"; c.font = "bold 24px monospace"; c.fillText("HV AC DIGITAL VOLTMETER", 24, 44);
-        c.fillStyle = st.mode === "ESTOP" ? "#ef4444" : (st.kv > 35 ? "#fbbf24" : "#00e5ff");
+        const c = mtr.x; c.fillStyle = "#050505"; c.fillRect(0,0,512,256); c.strokeStyle = "#ffffff"; c.lineWidth = 4; c.strokeRect(8,8,496,240);
+        c.fillStyle = "#d4d4d4"; c.font = "bold 24px monospace"; c.fillText("HV AC DIGITAL VOLTMETER", 24, 44);
+        c.fillStyle = st.mode === "ESTOP" ? "#ef4444" : (st.kv > 35 ? "#fbbf24" : "#ffffff");
         c.font = "bold 92px monospace"; c.fillText(st.kv.toFixed(2).padStart(5,"0") + " kV", 24, 148);
-        c.fillStyle = "#94a3b8"; c.font = "bold 24px monospace";
+        c.fillStyle = "#a3a3a3"; c.font = "bold 24px monospace";
         c.fillText(st.peak !== null ? `PEAK BDV: ${st.peak.toFixed(2)} kV` : "PEAK BDV: --.-- kV", 24, 200);
-        c.fillStyle = st.mode === "ESTOP" ? "#f87171" : (st.mode === "RAMPING" ? "#fbbf24" : "#34d399");
+        c.fillStyle = st.mode === "ESTOP" ? "#f87171" : (st.mode === "RAMPING" ? "#fbbf24" : "#ffffff");
         c.fillText(`STATE: ${st.mode}`, 24, 232); mtr.t.needsUpdate = true;
       };
       add(new THREE.PlaneGeometry(1.45,.58), new THREE.MeshBasicMaterial({map:mtr.t}), [-.35,.6,1.878], app, false, [-.14,0,0]);
       add(new THREE.BoxGeometry(1.54,.66,.04), mChr, [-.35,.6,1.855], app, false, [-.14,0,0]);
 
       const npTex = mkTex(512, 192, (c) => {
-        c.fillStyle = "#08142b"; c.fillRect(0,0,512,192); c.strokeStyle = "#38bdf8"; c.lineWidth = 4; c.strokeRect(6,6,500,180);
-        c.fillStyle = "#f8fafc"; c.font = "bold 28px sans-serif"; c.fillText("HV OIL BDV TEST SET", 24, 52);
-        c.fillStyle = "#38bdf8"; c.font = "22px monospace"; c.fillText("MODEL: VSL-100AC | 0-100 kV RMS", 24, 96);
+        c.fillStyle = "#0a0a0a"; c.fillRect(0,0,512,192); c.strokeStyle = "#ffffff"; c.lineWidth = 4; c.strokeRect(6,6,500,180);
+        c.fillStyle = "#ffffff"; c.font = "bold 28px sans-serif"; c.fillText("HV OIL BDV TEST SET", 24, 52);
+        c.fillStyle = "#d4d4d4"; c.font = "22px monospace"; c.fillText("MODEL: VSL-100AC | 0-100 kV RMS", 24, 96);
         c.fillStyle = "#fbbf24"; c.font = "bold 22px sans-serif"; c.fillText("⚠ DANGER: HIGH VOLTAGE AC", 24, 146);
       }).t;
       add(new THREE.PlaneGeometry(1.3,.48), new THREE.MeshBasicMaterial({map:npTex}), [-2.35,.44,1.875], app, false, [-.14,0,0]);
@@ -428,7 +1050,7 @@
       add(new THREE.CylinderGeometry(.27,.27,.04,32), mSlt, [0,0,0], vGrp, false, [Math.PI/2,0,0]);
       const vKnob = new THREE.Group(); vGrp.add(vKnob);
       add(new THREE.CylinderGeometry(.18,.2,.14,28), mRub, [0,0,.08], vKnob, false, [Math.PI/2,0,0]);
-      add(new THREE.BoxGeometry(.03,.12,.03), new THREE.MeshBasicMaterial({color:0x00e5ff}), [0,.08,.155], vKnob, false);
+      add(new THREE.BoxGeometry(.03,.12,.03), new THREE.MeshBasicMaterial({color:0xffffff}), [0,.08,.155], vKnob, false);
 
       const mkLamp = (x, col, i = .2) => {
         add(new THREE.CylinderGeometry(.065,.07,.05,18), mChr, [x,.72,1.86], app, false, [Math.PI/2-.14,0,0]);
@@ -468,9 +1090,9 @@
       add(new THREE.BoxGeometry(vW-.07,oilH,vD-.07), oilMat, [0,vBot+oilH/2+.015,0], cell, false).renderOrder = 1;
       const meniscus = add(new THREE.PlaneGeometry(vW-.07,vD-.07), new THREE.MeshPhysicalMaterial({color:0xfbbf24,transparent:true,opacity:.55,roughness:.05,metalness:.1,side:THREE.DoubleSide,depthWrite:false}), [0,vBot+oilH+.016,0], cell, false, [-Math.PI/2,0,0]);
       meniscus.renderOrder = 2;
-      const glass = add(new THREE.BoxGeometry(vW,vH,vD), new THREE.MeshPhysicalMaterial({color:0xdcf4ff,transparent:true,opacity:.22,roughness:.06,metalness:.08,reflectivity:.9,clearcoat:1,clearcoatRoughness:.05,depthWrite:false}), [0,vBot+vH/2,0], cell, false);
+      const glass = add(new THREE.BoxGeometry(vW,vH,vD), new THREE.MeshPhysicalMaterial({color:0xf5f5f5,transparent:true,opacity:.2,roughness:.06,metalness:.08,reflectivity:.9,clearcoat:1,clearcoatRoughness:.05,depthWrite:false}), [0,vBot+vH/2,0], cell, false);
       glass.renderOrder = 3;
-      const gEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(vW,vH,vD)), new THREE.LineBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.6}));
+      const gEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(vW,vH,vD)), new THREE.LineBasicMaterial({color:0xd4d4d4,transparent:true,opacity:.65}));
       gEdges.position.copy(glass.position); cell.add(gEdges);
       [-vW/2, vW/2].forEach((gx) => add(new THREE.CylinderGeometry(.13,.13,.09,24), mCer, [gx,elecY,0], cell, false, [0,0,Math.PI/2]));
 
@@ -485,18 +1107,18 @@
       add(new THREE.BoxGeometry(.14,.62,.24), mDark, [0,-.26,0], mGrp);
       add(new THREE.CylinderGeometry(.085,.085,.38,24), mChr, [.12,0,0], mGrp, false, [0,0,Math.PI/2]);
       const mThim = add(new THREE.CylinderGeometry(.115,.115,.34,24), mSlt, [.38,0,0], mGrp, false, [0,0,Math.PI/2]);
-      for (let r = -2; r <= 2; r++) add(new THREE.TorusGeometry(.116,.008,8,24), mat(0x38bdf8,.3,.7), [.38+r*.055,0,0], mGrp, false, [0,Math.PI/2,0]);
+      for (let r = -2; r <= 2; r++) add(new THREE.TorusGeometry(.116,.008,8,24), mat(0xd4d4d4,.3,.7), [.38+r*.055,0,0], mGrp, false, [0,Math.PI/2,0]);
       add(new THREE.CylinderGeometry(.045,.045,.14,16), mBrs, [vW/2+.34,elecY-.5,.14], cell, false);
 
       const rulerGrp = new THREE.Group(); rulerGrp.position.set(0,elecY+.34,0); cell.add(rulerGrp);
-      const rulerLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color:0x00e5ff,transparent:true,opacity:.85}));
+      const rulerLines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
       rulerGrp.add(rulerLines);
       [[[[-1.7,3.38,.02],[-1.15,3.35,.15],[-.65,2.55,.05],[cellX-vW/2-.28,1.13+elecY+.14,0]],0xdc2626,.026],
        [[[-2.4,3.16,-.42],[-1.5,2.4,-1.05],[1.2,1.5,-.95],[cellX+vW/2+.34,1.13+elecY-.45,.14]],0x1e293b,.024]].forEach(([pts,col,rad]) =>
         add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p)=>new THREE.Vector3(...p))),32,rad,12,false), mat(col,.55,.15), [0,0,0], app));
 
       // E-Field, Particles, Bubbles & Spark
-      const efMat = new THREE.MeshBasicMaterial({color:0x00e5ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+      const efMat = new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
       const efGlow = add(new THREE.SphereGeometry(.5,20,16), efMat, [0,elecY,0], cell, false); efGlow.renderOrder = 4;
 
       const pN = 85, pPos = new Float32Array(pN*3), pVel = [];
@@ -597,7 +1219,7 @@
         const mB = obs.reduce((a, r) => a + r.bdv, 0) / n, mE = obs.reduce((a, r) => a + r.E, 0) / n;
         const sd = Math.sqrt(obs.reduce((a, r) => a + (r.bdv - mB) ** 2, 0) / n);
         $("stat-mean-bdv").textContent = mB.toFixed(2) + " kV"; $("stat-mean-e").textContent = mE.toFixed(2) + " kV/mm"; $("stat-std").textContent = sd.toFixed(2) + " kV";
-        $("obs-tbody").innerHTML = obs.map((r) => `<tr><td>${r.trial}</td><td>${r.oil}</td><td>${r.gap.toFixed(2)}</td><td>${r.dia.toFixed(1)}</td><td style="color:var(--cyan);font-weight:700;">${r.bdv.toFixed(2)}</td><td style="color:#34d399;">${r.E.toFixed(2)}</td><td>${r.ramp.toFixed(1)} kV/s</td></tr>`).join("");
+        $("obs-tbody").innerHTML = obs.map((r) => `<tr><td>${r.trial}</td><td>${r.oil}</td><td>${r.gap.toFixed(2)}</td><td>${r.dia.toFixed(1)}</td><td style="color:var(--cyan);font-weight:700;">${r.bdv.toFixed(2)}</td><td style="color:var(--dim);">${r.E.toFixed(2)}</td><td>${r.ramp.toFixed(1)} kV/s</td></tr>`).join("");
         const v = mE >= 20 ? "High dielectric integrity (Consistent with clean, dry insulating oil)" : (mE < 12 ? "Severely degraded dielectric strength (Indicates moisture/contamination; requires filtration)" : "Adequate for medium-voltage service");
         $("dynamic-conclusion-box").innerHTML = `<strong>Session Observation Summary (${n} simulated trial${n > 1 ? "s" : ""}):</strong><br />Mean BDV: <strong>${mB.toFixed(2)} kV</strong> &bull; Mean Strength: <strong>${mE.toFixed(2)} kV/mm</strong> &bull; Std. Dev: <strong>${sd.toFixed(2)} kV</strong><br />Assessment: ${v}.`;
       };
@@ -648,7 +1270,7 @@
         a.href = u; a.download = `transformer_oil_bdv_simulation_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
       };
       const bindTabs = (bs, ps, pre, at) => $$(bs).forEach((b) => b.onclick = () => { $$(bs).forEach((x) => x.classList.remove("active")); $$(ps).forEach((x) => x.classList.remove("active")); b.classList.add("active"); $(pre + b.dataset[at]).classList.add("active"); });
-      bindTabs(".tab-btn", ".panel-body", "tab-", "tab"); bindTabs(".manual-pill", ".manual-section", "manual-", "manual");
+      bindTabs(".tab-btn", ".panel-body", "tab-", "tab");
       $$(".cam-btn").forEach((b) => b.onclick = () => {
         $$(".cam-btn").forEach((x) => x.classList.remove("active")); b.classList.add("active");
         const c = CAMS[b.dataset.cam]; if (c) camAnim = { fp: camera.position.clone(), tp: new THREE.Vector3(c[0],c[1],c[2]), ft: controls.target.clone(), tt: new THREE.Vector3(c[3],c[4],c[5]), t: 0 };
@@ -698,13 +1320,27 @@
         if (bm) bGeo.attributes.position.needsUpdate = true;
 
         meniscus.position.y = vBot + oilH + .016 + Math.sin(now * .003) * .002;
-        sCtx.clearRect(0,0,260,44); sCtx.strokeStyle = "rgba(56,189,248,.18)"; sCtx.lineWidth = 1; sCtx.beginPath(); sCtx.moveTo(0,22); sCtx.lineTo(260,22); sCtx.stroke();
+        const isLight = document.body.classList.contains("theme-light");
+        sCtx.clearRect(0,0,260,44); sCtx.strokeStyle = isLight ? "rgba(0,0,0,.18)" : "rgba(255,255,255,.22)"; sCtx.lineWidth = 1; sCtx.beginPath(); sCtx.moveTo(0,22); sCtx.lineTo(260,22); sCtx.stroke();
         st.phase += dt * 11; const amp = Math.max(1.2, (st.mode === "BREAKDOWN" && st.sparkT > 0 ? .9 : st.kv / st.maxKV) * 19);
-        sCtx.beginPath(); sCtx.lineWidth = 2; sCtx.strokeStyle = st.sparkT > 0 ? "#fff" : (st.kv > 35 ? "#fbbf24" : "#00e5ff");
+        sCtx.beginPath(); sCtx.lineWidth = 2; sCtx.strokeStyle = st.sparkT > 0 ? (isLight ? "#0284c7" : "#fff") : (st.kv > 35 ? (isLight ? "#d97706" : "#fbbf24") : (isLight ? "#111111" : "#ffffff"));
         for (let x = 0; x <= 260; x += 2) { const y = 22 - (Math.sin((x/260) * Math.PI * 6 + st.phase) * amp + (st.sparkT > 0 ? (Math.random() - .5) * 18 : 0)); x ? sCtx.lineTo(x, y) : sCtx.moveTo(x, y); }
         sCtx.stroke();
         renderer.render(scene, camera);
       };
+      window.setSimTheme = (mode) => {
+        const light = mode === "light";
+        scene.background.setHex(light ? 0xeef2f6 : 0x050505);
+        scene.fog.color.setHex(light ? 0xeef2f6 : 0x050505);
+        benchMat.color.setHex(light ? 0xdbe3ec : 0x0a0a0a);
+        gridDark.visible = !light; gridLight.visible = light;
+        gEdges.material.color.setHex(light ? 0x334155 : 0xd4d4d4);
+        rulerLines.material.color.setHex(light ? 0x111111 : 0xffffff);
+        hemi.color.setHex(light ? 0xffffff : 0xf5f5f5);
+        hemi.groundColor.setHex(light ? 0xcbd5e1 : 0x0a0a0a);
+        hemi.intensity = light ? .95 : .65;
+      };
+      window.setSimTheme(document.body.classList.contains("theme-light") ? "light" : "dark");
       syncUI(); renderObs(); requestAnimationFrame(animate);
     })();
   </script>
